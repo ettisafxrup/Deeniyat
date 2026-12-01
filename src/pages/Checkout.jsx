@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { ShoppingBag, MapPin, CheckCircle2, AlertCircle, Banknote, StickyNote, MessageCircle } from 'lucide-react';
+import {
+  ShoppingBag,
+  MapPin,
+  CheckCircle2,
+  AlertCircle,
+  Banknote,
+  StickyNote,
+  MessageCircle,
+  Copy,
+  Check,
+} from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const deliveryOptions = [
@@ -9,14 +19,23 @@ const deliveryOptions = [
   { id: 'kuet-pickup', name: 'KUET Campus (কুয়েট)', charge: 0 },
 ];
 
+const PAYMENT_COD = 'Cash on Delivery';
+const PAYMENT_BKASH = 'bKash';
+
+// The shop's WhatsApp (used for the "send order on WhatsApp" button) and bKash receiving number
+const SHOP_WHATSAPP = '8801522123642';
+const BKASH_NUMBER = '01711308962';
+
 // Accepts 01XXXXXXXXX, +8801XXXXXXXXX and 8801XXXXXXXXX (operators 013–019)
 const BD_PHONE = /^(?:\+?88)?01[3-9]\d{8}$/;
+// bKash transaction IDs are short letter+digit codes, e.g. 8N7A6D5EE3
+const TRX_ID = /^[A-Za-z0-9]{8,14}$/;
 
-const SHOP_WHATSAPP = '8801522123642';
+const cleanPhone = (raw) => raw.replace(/[\s-]/g, '');
 
 // Turns 01XXXXXXXXX / +8801XXXXXXXXX / 8801XXXXXXXXX into 8801XXXXXXXXX (what WhatsApp links expect)
 function toWhatsAppNumber(raw) {
-  const digits = raw.replace(/[\s-]/g, '').replace(/^\+/, '');
+  const digits = cleanPhone(raw).replace(/^\+/, '');
   if (!BD_PHONE.test(digits)) return null;
   return digits.startsWith('88') ? digits : `88${digits}`;
 }
@@ -27,6 +46,30 @@ function makeOrderId() {
   for (let i = 0; i < 5; i += 1) suffix += chars[Math.floor(Math.random() * chars.length)];
   return `DE-${suffix}`;
 }
+
+// The order as a ready-to-send WhatsApp message (used after ordering, and as a safety net if the order can't be saved)
+function buildOrderMessage(order) {
+  const payment =
+    order.paymentMethod === PAYMENT_BKASH
+      ? `বিকাশ (TrxID: ${order.trxId}, পাঠানো নম্বর: ${order.bkashSender})`
+      : 'ক্যাশ অন ডেলিভারি';
+  return [
+    'আসসালামু আলাইকুম, আমি Deeniyat Essence-এ অর্ডার করছি।',
+    `অর্ডার আইডি: ${order.orderId}`,
+    `নাম: ${order.name}`,
+    `মোবাইল: ${order.phone}`,
+    `ঠিকানা: ${order.address}`,
+    `ডেলিভারি: ${order.deliveryName}`,
+    ...order.lines.map((line) => `• ${line}`),
+    `সর্বমোট: ${order.total} BDT`,
+    `পেমেন্ট: ${payment}`,
+    order.note ? `নোট: ${order.note}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+const whatsappLink = (order) => `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(buildOrderMessage(order))}`;
 
 const inputClass =
   'w-full bg-white border border-zinc-200 rounded-xl px-4 py-3 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/30 transition-all';
@@ -40,7 +83,9 @@ export default function Checkout({ cartItems = [], onClearCart }) {
     whatsappSame: true,
     address: '',
     deliveryArea: 'inside-dhaka',
-    paymentMethod: 'Cash on Delivery',
+    paymentMethod: PAYMENT_COD,
+    bkashSender: '',
+    trxId: '',
     specialInstruction: '',
     website: '', // honeypot — real people never fill this in
   });
@@ -48,70 +93,109 @@ export default function Checkout({ cartItems = [], onClearCart }) {
   const [orderComplete, setOrderComplete] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
   const [error, setError] = useState('');
+  const [fallbackOrder, setFallbackOrder] = useState(null); // set when the order could not be saved online
+  const [copied, setCopied] = useState(false);
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.finalPrice * (item.quantity || 1), 0);
   const currentDelivery = deliveryOptions.find((opt) => opt.id === formData.deliveryArea) || deliveryOptions[0];
   const deliveryCharge = currentDelivery.charge;
   const grandTotal = subtotal + deliveryCharge;
   const isPickup = formData.deliveryArea.includes('pickup');
+  const isBkash = formData.paymentMethod === PAYMENT_BKASH;
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
-    if (error) setError('');
+    if (error) {
+      setError('');
+      setFallbackOrder(null);
+    }
+  };
+
+  const handleCopyBkash = async () => {
+    try {
+      await navigator.clipboard.writeText(BKASH_NUMBER);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard blocked — the number is shown on screen anyway */
+    }
+  };
+
+  const fail = (message) => {
+    setError(message);
+    setFallbackOrder(null);
   };
 
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
+    setFallbackOrder(null);
 
-    if (cartItems.length === 0) {
-      setError('আপনার কার্ট খালি! আগে কিছু আতর যোগ করুন।');
-      return;
-    }
-    if (!BD_PHONE.test(formData.phone.replace(/[\s-]/g, ''))) {
-      setError('সঠিক মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)।');
-      return;
-    }
+    // ---- validate everything before anything is sent ----
+    if (cartItems.length === 0) return fail('আপনার কার্ট খালি! আগে কিছু আতর যোগ করুন।');
+    if (!formData.name.trim()) return fail('আপনার নাম লিখুন।');
+    if (!BD_PHONE.test(cleanPhone(formData.phone))) return fail('সঠিক মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)।');
     const whatsappNumber = toWhatsAppNumber(formData.whatsappSame ? formData.phone : formData.whatsapp);
-    if (!whatsappNumber) {
-      setError('সঠিক হোয়াটসঅ্যাপ নম্বর দিন (যেমন: 01XXXXXXXXX)।');
-      return;
+    if (!whatsappNumber) return fail('সঠিক হোয়াটসঅ্যাপ নম্বর দিন (যেমন: 01XXXXXXXXX)।');
+    if (!formData.address.trim()) return fail(isPickup ? 'ক্যাম্পাসের হল/ডিপার্টমেন্টের বিবরণ লিখুন।' : 'আপনার সম্পূর্ণ ঠিকানা লিখুন।');
+    if (isBkash) {
+      if (!BD_PHONE.test(cleanPhone(formData.bkashSender))) return fail('যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন সেটি সঠিকভাবে দিন।');
+      if (!TRX_ID.test(formData.trxId.trim())) return fail('বিকাশের TrxID সঠিকভাবে লিখুন (যেমন: 8N7A6D5EE3)।');
     }
-    // Without a sheet URL the order would go nowhere — never pretend it succeeded.
-    const sheetUrl = import.meta.env.VITE_GOOGLE_SHEET_URL;
-    if (!sheetUrl) {
-      setError('অর্ডার সিস্টেম এই মুহূর্তে সেট করা নেই। দয়া করে আমাদের হোয়াটসঅ্যাপে যোগাযোগ করুন।');
-      return;
-    }
+
+    const order = {
+      orderId: makeOrderId(),
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      whatsappNumber,
+      address: formData.address.trim(),
+      deliveryName: currentDelivery.name,
+      deliveryCharge,
+      lines: cartItems.map((item) => `${item.name} (${item.selectedSize}) x ${item.quantity || 1}`),
+      subtotal,
+      total: grandTotal,
+      paymentMethod: formData.paymentMethod,
+      trxId: isBkash ? formData.trxId.trim().toUpperCase() : '',
+      bkashSender: isBkash ? cleanPhone(formData.bkashSender) : '',
+      note: formData.specialInstruction.trim(),
+    };
+
     // Bots fill hidden fields; pretend all is well and drop the order.
     if (formData.website) {
-      setPlacedOrder({ orderId: makeOrderId(), total: grandTotal, whatsappNumber, lines: [] });
+      setPlacedOrder(order);
       setOrderComplete(true);
       window.scrollTo({ top: 0 });
+      return;
+    }
+
+    // If online ordering isn't configured, never pretend it worked: offer WhatsApp so the customer can still order.
+    const sheetUrl = import.meta.env.VITE_GOOGLE_SHEET_URL;
+    if (!sheetUrl) {
+      setError('অনলাইন অর্ডার সিস্টেমে সাময়িক সমস্যা হচ্ছে। নিচের বাটনে চাপ দিয়ে হোয়াটসঅ্যাপে আপনার অর্ডারটি পাঠিয়ে দিন।');
+      setFallbackOrder(order);
       return;
     }
 
     setIsSubmitting(true);
     setError('');
 
-    const orderId = makeOrderId();
-    const itemLines = cartItems.map((item) => `${item.name} (${item.selectedSize}) x ${item.quantity || 1}`);
-
     const orderPayload = {
-      orderId,
-      customerName: formData.name.trim(),
-      customerPhone: formData.phone.trim(),
-      whatsappNumber,
-      deliveryAddress: formData.address.trim(),
-      deliveryArea: currentDelivery.name,
-      deliveryCharge,
-      items: itemLines.join(' | '),
-      subtotal,
-      grandTotal,
-      paymentMethod: formData.paymentMethod,
-      trxId: '',
-      specialInstruction: formData.specialInstruction.trim(),
+      orderId: order.orderId,
+      customerName: order.name,
+      customerPhone: order.phone,
+      whatsappNumber: order.whatsappNumber,
+      deliveryAddress: order.address,
+      deliveryArea: order.deliveryName,
+      deliveryCharge: order.deliveryCharge,
+      items: order.lines.join(' | '),
+      subtotal: order.subtotal,
+      grandTotal: order.total,
+      paymentMethod: order.paymentMethod,
+      paymentStatus: isBkash ? 'bKash — verify TrxID' : 'Cash on Delivery',
+      bkashSender: order.bkashSender,
+      trxId: order.trxId,
+      specialInstruction: order.note,
       orderDate: new Date().toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }),
     };
 
@@ -120,39 +204,27 @@ export default function Checkout({ cartItems = [], onClearCart }) {
       await fetch(sheetUrl, {
         method: 'POST',
         mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(orderPayload),
       });
 
-      setPlacedOrder({
-        orderId,
-        total: grandTotal,
-        whatsappNumber,
-        lines: itemLines,
-        deliveryName: currentDelivery.name,
-      });
+      setPlacedOrder(order);
       onClearCart?.();
       setOrderComplete(true);
       window.scrollTo({ top: 0 });
     } catch (err) {
       console.error('Order submission error:', err);
-      setError('অর্ডার সাবমিট করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
+      setError('অর্ডার সাবমিট করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা হোয়াটসঅ্যাপে অর্ডারটি পাঠিয়ে দিন।');
+      setFallbackOrder(order);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (orderComplete) {
-    const order = placedOrder || { orderId: '', total: 0, whatsappNumber: '', lines: [] };
-    const shownNumber = order.whatsappNumber ? `0${order.whatsappNumber.slice(3)}` : '';
-    const confirmText = [
-      'আসসালামু আলাইকুম, আমি Deeniyat Essence-এ অর্ডার করেছি।',
-      `অর্ডার আইডি: ${order.orderId}`,
-      `নাম: ${formData.name}`,
-      ...order.lines.map((line) => `• ${line}`),
-      `ডেলিভারি: ${order.deliveryName || ''}`,
-      `সর্বমোট: ${order.total} BDT`,
-    ].join('\n');
+  /* ------------------------------ success ------------------------------ */
+  if (orderComplete && placedOrder) {
+    const order = placedOrder;
+    const shownNumber = `0${order.whatsappNumber.slice(3)}`;
 
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-6">
@@ -170,12 +242,18 @@ export default function Checkout({ cartItems = [], onClearCart }) {
         </div>
 
         <p className="text-sm text-zinc-600 leading-relaxed">
-          ধন্যবাদ, <strong>{formData.name}</strong>। আপনার অর্ডারটি গ্রহণ করা হয়েছে (মোট {order.total} BDT)। আমরা আপনার
+          ধন্যবাদ, <strong>{order.name}</strong>। আপনার অর্ডারটি গ্রহণ করা হয়েছে (মোট {order.total} BDT)। আমরা আপনার
           হোয়াটসঅ্যাপ নম্বর <strong>{shownNumber}</strong>-এ অর্ডার কনফার্মেশন জানাব।
         </p>
 
+        {order.paymentMethod === PAYMENT_BKASH && (
+          <p className="text-sm text-brand-primary bg-brand-sage border border-brand-accent/40 rounded-xl px-4 py-3 leading-relaxed">
+            আপনার বিকাশ পেমেন্ট (TrxID: <strong>{order.trxId}</strong>) যাচাই করে অর্ডার কনফার্ম করা হবে।
+          </p>
+        )}
+
         <a
-          href={`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(confirmText)}`}
+          href={whatsappLink(order)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 bg-[#1f8f4e] hover:bg-[#187a41] text-white font-bold text-xs uppercase tracking-widest px-8 py-3.5 rounded-full transition-colors"
@@ -198,6 +276,7 @@ export default function Checkout({ cartItems = [], onClearCart }) {
     );
   }
 
+  /* ------------------------------ empty cart ------------------------------ */
   if (cartItems.length === 0) {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-5">
@@ -214,6 +293,7 @@ export default function Checkout({ cartItems = [], onClearCart }) {
     );
   }
 
+  /* ------------------------------ form ------------------------------ */
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
       <div className="mb-10 text-center">
@@ -384,23 +464,120 @@ export default function Checkout({ cartItems = [], onClearCart }) {
               </div>
             </div>
 
-            <div className="bg-white border border-brand-primary/10 rounded-2xl p-6 sm:p-7 shadow-sm">
-              <h3 className="font-serif text-2xl font-semibold text-brand-primary flex items-center gap-2 mb-3">
+            {/* Payment */}
+            <fieldset className="bg-white border border-brand-primary/10 rounded-2xl p-6 sm:p-7 shadow-sm">
+              <legend className="sr-only">পেমেন্ট পদ্ধতি</legend>
+              <h3 className="font-serif text-2xl font-semibold text-brand-primary flex items-center gap-2 mb-4">
                 <Banknote className="w-5 h-5 text-brand-accent" /> পেমেন্ট
               </h3>
-              <div className="flex items-start gap-3 bg-brand-sage border border-brand-accent/40 rounded-xl p-3.5">
-                <input type="radio" checked readOnly className="accent-brand-primary mt-1" aria-label="ক্যাশ অন ডেলিভারি" />
-                <div>
-                  <p className="text-sm font-bold text-brand-primary">ক্যাশ অন ডেলিভারি</p>
-                  <p className="text-xs text-zinc-600 mt-0.5">পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।</p>
-                </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { id: PAYMENT_COD, label: 'ক্যাশ অন ডেলিভারি', hint: 'পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।' },
+                  { id: PAYMENT_BKASH, label: 'বিকাশ (bKash)', hint: 'আগে বিকাশে টাকা পাঠিয়ে অর্ডার করুন।' },
+                ].map((method) => {
+                  const selected = formData.paymentMethod === method.id;
+                  return (
+                    <label
+                      key={method.id}
+                      className={`border rounded-xl p-3.5 cursor-pointer flex items-start gap-2.5 transition-all ${
+                        selected
+                          ? 'border-brand-accent bg-brand-sage ring-2 ring-brand-accent/30'
+                          : 'border-zinc-200 bg-white hover:border-brand-accent/60'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={method.id}
+                        checked={selected}
+                        onChange={handleInputChange}
+                        className="accent-brand-primary mt-1"
+                      />
+                      <span>
+                        <span className="block text-sm font-bold text-brand-primary">{method.label}</span>
+                        <span className="block text-xs text-zinc-600 mt-0.5">{method.hint}</span>
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
-            </div>
+
+              {isBkash && (
+                <div className="mt-5 space-y-4">
+                  <div className="bg-brand-light border border-brand-accent/50 rounded-xl p-4 space-y-3">
+                    <p className="text-xs text-zinc-600 leading-relaxed">
+                      আপনার বিকাশ অ্যাপ থেকে নিচের নম্বরে <strong className="text-brand-primary">{grandTotal} BDT</strong> পাঠান, তারপর
+                      নিচে আপনার বিকাশ নম্বর ও TrxID লিখুন।
+                    </p>
+                    <div className="flex items-center justify-between gap-3 bg-white border border-brand-primary/10 rounded-lg px-4 py-3">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">বিকাশ নম্বর</p>
+                        <p className="font-serif text-2xl font-bold text-brand-primary tracking-wider">{BKASH_NUMBER}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyBkash}
+                        className="inline-flex items-center gap-1.5 border border-brand-accent/60 text-brand-primary hover:bg-brand-accent hover:text-brand-deep transition-colors text-xs font-bold px-3 py-2 rounded-full cursor-pointer"
+                      >
+                        {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copied ? 'কপি হয়েছে' : 'কপি'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="bkashSender" className="text-xs font-bold text-zinc-700 block mb-1.5">
+                      যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন *
+                    </label>
+                    <input
+                      id="bkashSender"
+                      type="tel"
+                      name="bkashSender"
+                      required
+                      inputMode="tel"
+                      value={formData.bkashSender}
+                      onChange={handleInputChange}
+                      placeholder="01XXXXXXXXX"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="trxId" className="text-xs font-bold text-zinc-700 block mb-1.5">বিকাশ TrxID *</label>
+                    <input
+                      id="trxId"
+                      type="text"
+                      name="trxId"
+                      required
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      value={formData.trxId}
+                      onChange={handleInputChange}
+                      placeholder="যেমন: 8N7A6D5EE3"
+                      className={`${inputClass} uppercase placeholder:normal-case`}
+                    />
+                  </div>
+                </div>
+              )}
+            </fieldset>
 
             {error && (
-              <div role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-xl p-3.5 flex items-start gap-2.5 text-xs font-medium">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 space-y-3 text-xs font-medium">
+                <p className="flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </p>
+                {fallbackOrder && (
+                  <a
+                    href={whatsappLink(fallbackOrder)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-[#1f8f4e] hover:bg-[#187a41] text-white font-bold text-xs uppercase tracking-widest px-5 py-3 rounded-full transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" /> হোয়াটসঅ্যাপে অর্ডার পাঠান
+                  </a>
+                )}
               </div>
             )}
 
@@ -454,6 +631,10 @@ export default function Checkout({ cartItems = [], onClearCart }) {
                 <span className={`font-bold ${deliveryCharge === 0 ? 'text-brand-primary' : 'text-zinc-900'}`}>
                   {deliveryCharge === 0 ? '০ BDT (Free)' : `${deliveryCharge} BDT`}
                 </span>
+              </div>
+              <div className="flex justify-between text-zinc-600">
+                <span>পেমেন্ট</span>
+                <span className="font-bold text-zinc-900">{isBkash ? 'বিকাশ' : 'ক্যাশ অন ডেলিভারি'}</span>
               </div>
               <div className="flex justify-between items-baseline border-t border-brand-primary/10 pt-3">
                 <span className="text-sm font-black text-zinc-900">সর্বমোট</span>

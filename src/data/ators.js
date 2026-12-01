@@ -171,3 +171,19 @@ export function filterPackages(rawQuery = '') {
       (pkg.items && pkg.items.some((item) => includes(item, query)))
   );
 }
+
+/* ---------- Shared pricing helpers (shop cards, detail page, carousel) ---------- */
+
+export const SPRAY_EXTRA = 30;
+
+export const BOTTLE_OPTIONS = [
+  { id: 'Regular Roll-on', label: 'Roll-on' },
+  { id: 'Spray Bottle', label: `Spray +${SPRAY_EXTRA}৳` },
+];
+
+export const getAtor = (id) => atorsData.find((a) => String(a.id) === String(id));
+
+export const priceFor = (ator, size, bottle) =>
+  (ator.prices[size] ?? 0) + (bottle === 'Spray Bottle' ? SPRAY_EXTRA : 0);
+
+export const fromPrice = (ator) => Math.min(...Object.values(ator.prices));

@@ -1,42 +1,30 @@
-import React from 'react';
+import { SearchX } from 'lucide-react';
+import SectionHeading from '../components/ui/SectionHeading';
 import PackageCard from '../components/packages/PackageCard';
-import { comboPackages } from '../data/ators';
+import { filterPackages } from '../data/ators';
 
-// এখানে searchQuery প্রপস রিসিভ করা হলো (ডিফল্ট হিসেবে খালি স্ট্রিং রাখা হয়েছে)
 export default function Packages({ onAddToCart, searchQuery = '' }) {
-  
-  // কাস্টমারের দেওয়া সার্চ কুয়েরি অনুযায়ী কম্বো প্যাকেজ ফিল্টার করার লজিক
-  const filteredPackages = comboPackages.filter(pkg => {
-    const query = searchQuery.toLowerCase();
-    return (
-      pkg.name.toLowerCase().includes(query) ||
-      (pkg.bnName && pkg.bnName.toLowerCase().includes(query)) ||
-      // কাস্টমার 'package' বা 'set' লিখলেও যেন সব কম্বো চলে আসে
-      'package'.includes(query) ||
-      'set'.includes(query) ||
-      // প্যাকেজের ভেতরের কোনো নির্দিষ্ট আতরের নাম লিখে সার্চ করলেও যেন ওই প্যাকেজটা শো করে
-      (pkg.items && pkg.items.some(item => item.toLowerCase().includes(query)))
-    );
-  });
+  const results = filterPackages(searchQuery);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12">
-      <h2 className="font-serif text-3xl font-bold text-brand-primary mb-2 border-b border-gray-200/60 pb-3">
-        Special Combo Packages
-      </h2>
-      
-      {/* ফিল্টার হওয়া প্যাকেজ সংখ্যা ০ এর বেশি হলে গ্রিড দেখাবে, না হলে নোটিশ দেখাবে */}
-      {filteredPackages.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-          {filteredPackages.map((pkg, idx) => (
-            <PackageCard key={idx} pkg={pkg} onAddToCart={onAddToCart} />
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16">
+      <SectionHeading
+        eyebrow="Gift sets"
+        title="Special Combo Packages"
+        subtitle="Five attars per set, each with a free tasbih. Choose a ready-made set or build your own."
+      />
+
+      {results.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {results.map((pkg) => (
+            <PackageCard key={pkg.id} pkg={pkg} onAddToCart={onAddToCart} />
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-100 shadow-sm mt-6">
-          <p className="font-sans text-gray-500 text-sm">
-            দুঃখিত ভাই, এই নামে কোনো স্পেশাল কম্বো প্যাকেজ খুঁজে পাওয়া যায়নি। 😔
-          </p>
+        <div className="text-center py-16 bg-white rounded-2xl border border-brand-primary/10 max-w-2xl mx-auto px-6">
+          <SearchX className="w-10 h-10 text-brand-accent mx-auto mb-4" />
+          <p className="font-serif text-2xl text-brand-primary">No combo matches your search</p>
+          <p className="text-sm text-zinc-500 mt-2">Clear the search box to see every set.</p>
         </div>
       )}
     </div>

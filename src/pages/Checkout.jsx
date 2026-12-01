@@ -1,15 +1,21 @@
-import React, { useState } from 'react';
-import { ShoppingBag, Truck, MapPin, CheckCircle2, AlertCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { ShoppingBag, MapPin, CheckCircle2, AlertCircle, Banknote, StickyNote } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
 const deliveryOptions = [
-  { id: 'inside-dhaka', name: 'Inside Dhaka (ঢাকার ভেতর)', charge: 60, note: 'Home Delivery (৬০৳)' },
-  { id: 'outside-dhaka', name: 'Outside Dhaka (ঢাকার বাইরে)', charge: 120, note: 'Courier Delivery (১২০৳)' },
-  { id: 'buet-pickup', name: 'BUET Campus (বুয়েট)', charge: 0, note: 'Campus Pickup - ডেলিভারি চার্জ সম্পূর্ণ ফ্রি! (০৳)' },
-  { id: 'kuet-pickup', name: 'KUET Campus (কুয়েট)', charge: 0, note: 'Campus Pickup - ডেলিভারি চার্জ সম্পূর্ণ ফ্রি! (০৳)' }
+  { id: 'inside-dhaka', name: 'Inside Dhaka (ঢাকার ভেতর)', charge: 60 },
+  { id: 'outside-dhaka', name: 'Outside Dhaka (ঢাকার বাইরে)', charge: 120 },
+  { id: 'buet-pickup', name: 'BUET Campus (বুয়েট)', charge: 0 },
+  { id: 'kuet-pickup', name: 'KUET Campus (কুয়েট)', charge: 0 },
 ];
 
-export default function Checkout({ cart = [], onClearCart }) {
+// Accepts 01XXXXXXXXX, +8801XXXXXXXXX and 8801XXXXXXXXX (operators 013–019)
+const BD_PHONE = /^(?:\+?88)?01[3-9]\d{8}$/;
+
+const inputClass =
+  'w-full bg-white border border-zinc-200 rounded-xl px-4 py-3 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/30 transition-all';
+
+export default function Checkout({ cartItems = [], onClearCart }) {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
@@ -17,61 +23,84 @@ export default function Checkout({ cart = [], onClearCart }) {
     address: '',
     deliveryArea: 'inside-dhaka',
     paymentMethod: 'Cash on Delivery',
-    trxId: '',
-    specialInstruction: ''
+    specialInstruction: '',
+    website: '', // honeypot — real people never fill this in
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderComplete, setOrderComplete] = useState(false);
+  const [placedTotal, setPlacedTotal] = useState(0);
+  const [error, setError] = useState('');
 
-  // কার্টের মূল হিসাব
-  const subtotal = cart.reduce((acc, item) => acc + (item.finalPrice * (item.quantity || 1)), 0);
-  const currentDelivery = deliveryOptions.find(opt => opt.id === formData.deliveryArea) || deliveryOptions[0];
+  const subtotal = cartItems.reduce((acc, item) => acc + item.finalPrice * (item.quantity || 1), 0);
+  const currentDelivery = deliveryOptions.find((opt) => opt.id === formData.deliveryArea) || deliveryOptions[0];
   const deliveryCharge = currentDelivery.charge;
   const grandTotal = subtotal + deliveryCharge;
+  const isPickup = formData.deliveryArea.includes('pickup');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (error) setError('');
   };
 
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
-    if (cart.length === 0) {
-      alert('আপনার কার্ট খালি!');
+    if (isSubmitting) return;
+
+    if (cartItems.length === 0) {
+      setError('আপনার কার্ট খালি! আগে কিছু আতর যোগ করুন।');
+      return;
+    }
+    if (!BD_PHONE.test(formData.phone.replace(/[\s-]/g, ''))) {
+      setError('সঠিক মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)।');
+      return;
+    }
+    // Without a sheet URL the order would go nowhere — never pretend it succeeded.
+    const sheetUrl = import.meta.env.VITE_GOOGLE_SHEET_URL;
+    if (!sheetUrl) {
+      setError('অর্ডার সিস্টেম এই মুহূর্তে সেট করা নেই। দয়া করে আমাদের হোয়াটসঅ্যাপে যোগাযোগ করুন।');
+      return;
+    }
+    // Bots fill hidden fields; pretend all is well and drop the order.
+    if (formData.website) {
+      setPlacedTotal(grandTotal);
+      setOrderComplete(true);
       return;
     }
 
     setIsSubmitting(true);
+    setError('');
 
     const orderPayload = {
-      customerName: formData.name,
-      customerPhone: formData.phone,
-      deliveryAddress: formData.address,
+      customerName: formData.name.trim(),
+      customerPhone: formData.phone.trim(),
+      deliveryAddress: formData.address.trim(),
       deliveryArea: currentDelivery.name,
-      deliveryCharge: deliveryCharge,
-      items: cart.map(item => `${item.name} (${item.selectedSize}) x ${item.quantity || 1}`).join(' | '),
-      subtotal: subtotal,
-      grandTotal: grandTotal,
+      deliveryCharge,
+      items: cartItems.map((item) => `${item.name} (${item.selectedSize}) x ${item.quantity || 1}`).join(' | '),
+      subtotal,
+      grandTotal,
       paymentMethod: formData.paymentMethod,
-      trxId: formData.trxId,
-      specialInstruction: formData.specialInstruction,
-      orderDate: new Date().toLocaleString('en-US', { timeZone: 'Asia/Dhaka' })
+      trxId: '',
+      specialInstruction: formData.specialInstruction.trim(),
+      orderDate: new Date().toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }),
     };
 
     try {
-      // গুগল অ্যাপ স্ক্রিপ্ট / শিটে ডাটা পাঠানো
-      await fetch(import.meta.env.VITE_GOOGLE_SHEET_URL || '', {
+      // Google Apps Script web app — no-cors means we can't read the reply, only that it was sent
+      await fetch(sheetUrl, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(orderPayload)
+        body: JSON.stringify(orderPayload),
       });
 
-      if (onClearCart) onClearCart();
+      setPlacedTotal(grandTotal);
+      onClearCart?.();
       setOrderComplete(true);
-    } catch (error) {
-      console.error('Order submission error:', error);
-      alert('অর্ডার সাবমিট করতে সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন।');
+    } catch (err) {
+      console.error('Order submission error:', err);
+      setError('অর্ডার সাবমিট করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
     } finally {
       setIsSubmitting(false);
     }
@@ -79,17 +108,21 @@ export default function Checkout({ cart = [], onClearCart }) {
 
   if (orderComplete) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-6">
-        <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-10 h-10" />
+      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-6">
+        <div className="w-20 h-20 bg-brand-sage text-brand-primary border-2 border-brand-accent rounded-full flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-11 h-11" />
         </div>
-        <h2 className="font-serif text-2xl font-bold text-zinc-900">অর্ডার সফলভাবে সম্পন্ন হয়েছে!</h2>
-        <p className="text-sm text-zinc-600">
-          ধন্যবাদ, <strong>{formData.name}</strong>। আপনার অর্ডারটি গ্রহণ করা হয়েছে। খুব দ্রুতই আমাদের প্রতিনিধি আপনার সাথে যোগাযোগ করবেন।
+        <p lang="ar" dir="rtl" className="font-arabic text-brand-accent text-3xl">
+          جَزَاكَ ٱللَّٰهُ خَيْرًا
+        </p>
+        <h2 className="font-serif text-4xl font-semibold text-brand-primary">অর্ডার সফলভাবে সম্পন্ন হয়েছে!</h2>
+        <p className="text-sm text-zinc-600 leading-relaxed">
+          ধন্যবাদ, <strong>{formData.name}</strong>। আপনার অর্ডারটি গ্রহণ করা হয়েছে (মোট {placedTotal} BDT)। খুব দ্রুতই আমাদের
+          প্রতিনিধি আপনার সাথে যোগাযোগ করবেন।
         </p>
         <button
           onClick={() => navigate('/')}
-          className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs uppercase tracking-widest px-6 py-3 rounded-xl transition-all"
+          className="bg-brand-primary hover:bg-brand-emerald text-white font-bold text-xs uppercase tracking-widest px-8 py-3.5 rounded-full transition-colors cursor-pointer"
         >
           হোম পেজে ফিরে যান
         </button>
@@ -97,150 +130,229 @@ export default function Checkout({ cart = [], onClearCart }) {
     );
   }
 
-  return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-      <h1 className="font-serif text-2xl font-bold text-zinc-900 mb-8 text-left">চেকআউট ও অর্ডার কনফার্মেশন</h1>
+  if (cartItems.length === 0) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-5">
+        <ShoppingBag className="w-12 h-12 text-brand-accent mx-auto" />
+        <h2 className="font-serif text-4xl font-semibold text-brand-primary">আপনার কার্ট খালি</h2>
+        <p className="text-sm text-zinc-500">অর্ডার করতে আগে পছন্দের আতর বা কম্বো প্যাকেজ কার্টে যোগ করুন।</p>
+        <Link
+          to="/shop"
+          className="inline-block bg-brand-primary hover:bg-brand-emerald text-white font-bold text-xs uppercase tracking-widest px-8 py-3.5 rounded-full transition-colors"
+        >
+          আতর দেখুন
+        </Link>
+      </div>
+    );
+  }
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* ফর্ম সেকশন */}
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+      <div className="mb-10 text-center">
+        <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-brand-accent mb-2">Checkout</p>
+        <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-brand-primary">চেকআউট ও অর্ডার কনফার্মেশন</h1>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Form */}
         <div className="lg:col-span-7">
-          <form onSubmit={handleOrderSubmit} className="space-y-6 text-left">
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4">
-              <h3 className="font-serif text-base font-bold text-zinc-900 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-emerald-700" /> ডেলিভারি তথ্য
+          <form onSubmit={handleOrderSubmit} className="space-y-6 text-left" noValidate>
+            <div className="bg-white border border-brand-primary/10 rounded-2xl p-6 sm:p-7 space-y-5 shadow-sm">
+              <h3 className="font-serif text-2xl font-semibold text-brand-primary flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-brand-accent" /> ডেলিভারি তথ্য
               </h3>
 
               <div>
-                <label className="text-xs font-bold text-zinc-700 block mb-1">আপনার নাম *</label>
+                <label htmlFor="name" className="text-xs font-bold text-zinc-700 block mb-1.5">আপনার নাম *</label>
                 <input
+                  id="name"
                   type="text"
                   name="name"
                   required
+                  autoComplete="name"
                   value={formData.name}
                   onChange={handleInputChange}
                   placeholder="আপনার পুরো নাম লিখুন"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-700"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-zinc-700 block mb-1">মোবাইল নম্বর *</label>
+                <label htmlFor="phone" className="text-xs font-bold text-zinc-700 block mb-1.5">মোবাইল নম্বর *</label>
                 <input
+                  id="phone"
                   type="tel"
                   name="phone"
                   required
+                  autoComplete="tel"
+                  inputMode="tel"
                   value={formData.phone}
                   onChange={handleInputChange}
                   placeholder="01XXXXXXXXX"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-700"
+                  className={inputClass}
                 />
               </div>
 
-              {/* ডেলিভারি এরিয়া অপশন (BUET/KUET সহ) */}
-              <div>
-                <label className="text-xs font-bold text-zinc-700 block mb-2">ডেলিভারি এরিয়া সিলেক্ট করুন *</label>
+              <fieldset>
+                <legend className="text-xs font-bold text-zinc-700 mb-2">ডেলিভারি এরিয়া সিলেক্ট করুন *</legend>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {deliveryOptions.map((option) => (
-                    <label
-                      key={option.id}
-                      className={`border rounded-xl p-3 cursor-pointer flex flex-col justify-between transition-all ${
-                        formData.deliveryArea === option.id
-                          ? 'border-emerald-700 bg-emerald-50/50'
-                          : 'border-gray-200 hover:border-gray-300'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name="deliveryArea"
-                          value={option.id}
-                          checked={formData.deliveryArea === option.id}
-                          onChange={handleInputChange}
-                          className="accent-emerald-700"
-                        />
-                        <span className="text-xs font-bold text-zinc-900">{option.name}</span>
-                      </div>
-                      <span className="text-[11px] font-medium text-emerald-800 mt-1 pl-5">
-                        {option.charge === 0 ? '০৳ (ফ্রি)' : `${option.charge}৳`}
-                      </span>
-                    </label>
-                  ))}
+                  {deliveryOptions.map((option) => {
+                    const selected = formData.deliveryArea === option.id;
+                    return (
+                      <label
+                        key={option.id}
+                        className={`border rounded-xl p-3.5 cursor-pointer flex flex-col gap-1 transition-all ${
+                          selected
+                            ? 'border-brand-accent bg-brand-sage ring-2 ring-brand-accent/30'
+                            : 'border-zinc-200 bg-white hover:border-brand-accent/60'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name="deliveryArea"
+                            value={option.id}
+                            checked={selected}
+                            onChange={handleInputChange}
+                            className="accent-brand-primary"
+                          />
+                          <span className="text-xs font-bold text-zinc-900">{option.name}</span>
+                        </span>
+                        <span className="text-xs font-semibold text-brand-primary pl-6">
+                          {option.charge === 0 ? '০৳ (ফ্রি)' : `${option.charge}৳`}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
 
-                {/* বিশেষ দ্রষ্টব্য / নোট বক্স */}
-                {(formData.deliveryArea === 'buet-pickup' || formData.deliveryArea === 'kuet-pickup') && (
-                  <div className="mt-3 bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                    <p className="text-xs font-medium text-emerald-900">
-                      <strong>বিশেষ দ্রষ্টব্য (Note):</strong> আপনি ক্যাম্পাস পিকআপ সিলেক্ট করেছেন। বুয়েট বা কুয়েট ক্যাম্পাসে সরাসরি হ্যান্ড-টু-হ্যান্ড ডেলিভারি দেওয়া হবে, তাই কোনো ডেলিভারি চার্জ প্রযোজ্য নয় (সম্পূর্ণ ফ্রি)।
+                {isPickup && (
+                  <div className="mt-3 bg-brand-sage border border-brand-accent/40 rounded-xl p-3.5 flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
+                    <p className="text-xs font-medium text-brand-primary leading-relaxed">
+                      <strong>বিশেষ দ্রষ্টব্য:</strong> আপনি ক্যাম্পাস পিকআপ সিলেক্ট করেছেন। বুয়েট বা কুয়েট ক্যাম্পাসে সরাসরি
+                      হ্যান্ড-টু-হ্যান্ড ডেলিভারি দেওয়া হবে, তাই কোনো ডেলিভারি চার্জ প্রযোজ্য নয় (সম্পূর্ণ ফ্রি)।
                     </p>
                   </div>
                 )}
-              </div>
+              </fieldset>
 
               <div>
-                <label className="text-xs font-bold text-zinc-700 block mb-1">
-                  {formData.deliveryArea.includes('pickup') ? 'ক্যাম্পাসের হল/ডিপার্টমেন্টের বিবরণ *' : 'সম্পূর্ণ ঠিকানা *'}
+                <label htmlFor="address" className="text-xs font-bold text-zinc-700 block mb-1.5">
+                  {isPickup ? 'ক্যাম্পাসের হল/ডিপার্টমেন্টের বিবরণ *' : 'সম্পূর্ণ ঠিকানা *'}
                 </label>
                 <textarea
+                  id="address"
                   name="address"
                   required
                   rows="3"
                   value={formData.address}
                   onChange={handleInputChange}
                   placeholder={
-                    formData.deliveryArea.includes('pickup')
-                      ? "যেমন: আহসানউল্লাহ হল / ড. এম. এ. রশিদ হল / ডিপার্টমেন্ট ইত্যাদি"
-                      : "বাসা নং, রোড নং, এলাকা এবং থানা"
+                    isPickup
+                      ? 'যেমন: আহসানউল্লাহ হল / ড. এম. এ. রশিদ হল / ডিপার্টমেন্ট ইত্যাদি'
+                      : 'বাসা নং, রোড নং, এলাকা এবং থানা'
                   }
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-700 resize-none"
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="specialInstruction" className="text-xs font-bold text-zinc-700 mb-1.5 flex items-center gap-1.5">
+                  <StickyNote className="w-3.5 h-3.5 text-brand-accent" /> অর্ডার নোট (ঐচ্ছিক)
+                </label>
+                <textarea
+                  id="specialInstruction"
+                  name="specialInstruction"
+                  rows="2"
+                  value={formData.specialInstruction}
+                  onChange={handleInputChange}
+                  placeholder="কোনো বিশেষ অনুরোধ থাকলে লিখুন"
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+
+              {/* Honeypot: hidden from people and screen readers */}
+              <div className="absolute -left-[9999px]" aria-hidden="true">
+                <label htmlFor="website">Website</label>
+                <input
+                  id="website"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={formData.website}
+                  onChange={handleInputChange}
                 />
               </div>
             </div>
 
+            <div className="bg-white border border-brand-primary/10 rounded-2xl p-6 sm:p-7 shadow-sm">
+              <h3 className="font-serif text-2xl font-semibold text-brand-primary flex items-center gap-2 mb-3">
+                <Banknote className="w-5 h-5 text-brand-accent" /> পেমেন্ট
+              </h3>
+              <div className="flex items-start gap-3 bg-brand-sage border border-brand-accent/40 rounded-xl p-3.5">
+                <input type="radio" checked readOnly className="accent-brand-primary mt-1" aria-label="ক্যাশ অন ডেলিভারি" />
+                <div>
+                  <p className="text-sm font-bold text-brand-primary">ক্যাশ অন ডেলিভারি</p>
+                  <p className="text-xs text-zinc-600 mt-0.5">পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন।</p>
+                </div>
+              </div>
+            </div>
+
+            {error && (
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-xl p-3.5 flex items-start gap-2.5 text-xs font-medium">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={isSubmitting || cart.length === 0}
-              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-sans font-bold text-xs uppercase tracking-widest py-4 rounded-xl transition-all cursor-pointer disabled:opacity-50 shadow-md"
+              disabled={isSubmitting}
+              className="w-full bg-brand-primary hover:bg-brand-emerald text-white font-bold text-xs uppercase tracking-widest py-4 rounded-full transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-md"
             >
               {isSubmitting ? 'অর্ডার প্রসেস হচ্ছে...' : `অর্ডার কনফার্ম করুন • ${grandTotal} BDT`}
             </button>
           </form>
         </div>
 
-        {/* সামারি সেকশন */}
+        {/* Summary */}
         <div className="lg:col-span-5">
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5 text-left sticky top-24">
-            <h3 className="font-serif text-base font-bold text-zinc-900 flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 text-emerald-700" /> অর্ডার সামারি
+          <div className="bg-white border border-brand-accent/40 rounded-2xl p-6 sm:p-7 space-y-5 text-left lg:sticky lg:top-28 shadow-sm">
+            <h3 className="font-serif text-2xl font-semibold text-brand-primary flex items-center gap-2">
+              <ShoppingBag className="w-5 h-5 text-brand-accent" /> অর্ডার সামারি
             </h3>
 
-            <div className="divide-y divide-gray-100 max-h-64 overflow-y-auto pr-1">
-              {cart.map((item, idx) => (
-                <div key={idx} className="py-3 flex items-center justify-between text-xs">
-                  <div>
-                    <p className="font-bold text-zinc-900">{item.name}</p>
-                    <p className="text-[11px] text-zinc-500">{item.selectedSize} {item.quantity > 1 ? `x ${item.quantity}` : ''}</p>
+            <div className="divide-y divide-brand-primary/10 max-h-72 overflow-y-auto pr-1">
+              {cartItems.map((item) => (
+                <div key={item.id} className="py-3 flex items-start justify-between gap-3 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-bold text-zinc-900">
+                      {item.name}
+                      {item.quantity > 1 && <span className="text-brand-accent"> × {item.quantity}</span>}
+                    </p>
+                    <p className="text-[11px] text-zinc-500 mt-0.5 line-clamp-2">{item.selectedSize}</p>
                   </div>
-                  <span className="font-bold text-zinc-800">{item.finalPrice * (item.quantity || 1)} BDT</span>
+                  <span className="font-bold text-zinc-800 shrink-0">{item.finalPrice * item.quantity} BDT</span>
                 </div>
               ))}
             </div>
 
-            <div className="border-t border-gray-100 pt-4 space-y-2 text-xs">
+            <div className="border-t border-dashed border-brand-accent/50 pt-4 space-y-2 text-xs">
               <div className="flex justify-between text-zinc-600">
                 <span>সাবটোটাল</span>
                 <span className="font-bold text-zinc-900">{subtotal} BDT</span>
               </div>
               <div className="flex justify-between text-zinc-600">
                 <span>ডেলিভারি চার্জ</span>
-                <span className={`font-bold ${deliveryCharge === 0 ? 'text-emerald-700' : 'text-zinc-900'}`}>
+                <span className={`font-bold ${deliveryCharge === 0 ? 'text-brand-primary' : 'text-zinc-900'}`}>
                   {deliveryCharge === 0 ? '০ BDT (Free)' : `${deliveryCharge} BDT`}
                 </span>
               </div>
-              <div className="flex justify-between text-sm font-black text-zinc-900 border-t border-gray-200 pt-3">
-                <span>সর্বমোট</span>
-                <span className="text-emerald-800">{grandTotal} BDT</span>
+              <div className="flex justify-between items-baseline border-t border-brand-primary/10 pt-3">
+                <span className="text-sm font-black text-zinc-900">সর্বমোট</span>
+                <span className="font-serif text-3xl font-bold text-brand-primary">{grandTotal} BDT</span>
               </div>
             </div>
           </div>

@@ -1,123 +1,115 @@
-import React, { useState } from 'react';
-import { ShoppingCart, Gift } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ShoppingBag, Gift, Check, Star } from 'lucide-react';
+import { atorsData } from '../../data/ators';
 
-const availableAttars = [
-  { name: "Vampire Blood", bnName: "ভ্যাম্পায়ার ব্লাড", isPremium: true },
-  { name: "Chocolate Musk", bnName: "চকোলেট মাস্ক", isPremium: false },
-  { name: "Ahsas Al-Arabian", bnName: "এহসাস আল এরাবিয়ান", isPremium: true },
-  { name: "Green Irani Bakhoor", bnName: "ইরানি বাখুর", isPremium: false },
-  { name: "Cool Water", bnName: "কুল ওয়াটার", isPremium: true },
-  { name: "Ameer Al Oud", bnName: "আমীর আল ওউদ", isPremium: true },
-  { name: "White Oud", bnName: "হোয়াইট ওউদ", isPremium: true },
-  { name: "Green Musk / Kasturi", bnName: "গ্রীন কস্তুরি", isPremium: true },
-  { name: "Salma", bnName: "সালমা", isPremium: false },
-  { name: "Jannatul Firdaus", bnName: "জান্নাতুল ফিরদাউস", isPremium: false }
-];
+const REGULAR_TIER_PRICE = 330;
+const PREMIUM_TIER_PRICE = 350;
+const SLOTS = 5;
 
-const premiumNames = availableAttars.filter(a => a.isPremium).map(a => a.name);
+// Custom-package choices come straight from the shop data, so they never drift out of sync.
+const premiumNames = atorsData.filter((a) => a.isPremium).map((a) => a.name);
 
-export default function PackageCard({ pkg, onAddPackageToCart, onAddToCart }) {
-  const [customDropdowns, setCustomDropdowns] = useState([
-    availableAttars[0]?.name || '',
-    availableAttars[1]?.name || '',
-    availableAttars[2]?.name || '',
-    availableAttars[3]?.name || '',
-    availableAttars[4]?.name || ''
-  ]);
+export default function PackageCard({ pkg, onAddToCart }) {
+  const [customPicks, setCustomPicks] = useState(() =>
+    Array.from({ length: SLOTS }, (_, i) => atorsData[i % atorsData.length].name)
+  );
+  const [justAdded, setJustAdded] = useState(false);
+  const timer = useRef(null);
 
-  const handleCustomDropdownChange = (index, value) => {
-    const updated = [...customDropdowns];
-    updated[index] = value;
-    setCustomDropdowns(updated);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const handlePick = (index, value) => {
+    setCustomPicks((prev) => prev.map((name, i) => (i === index ? value : name)));
   };
 
-  const premiumCount = customDropdowns.filter(name => premiumNames.includes(name)).length;
-  const isPremiumTier = pkg.isCustom && premiumCount > 3;
-  const calculatedPrice = pkg.isCustom ? (isPremiumTier ? 350 : 330) : pkg.price;
+  // 4 or 5 premium attars in a custom set unlocks the premium price
+  const premiumCount = customPicks.filter((name) => premiumNames.includes(name)).length;
+  const isPremiumTier = Boolean(pkg.isCustom) && premiumCount > 3;
+  const price = pkg.isCustom ? (isPremiumTier ? PREMIUM_TIER_PRICE : REGULAR_TIER_PRICE) : pkg.price;
 
-  const handleAddPackageClick = () => {
-    let detailsString = 'Combo Set';
-    if (pkg.isCustom) {
-      detailsString = `Customized (${customDropdowns.join(', ')}) [${isPremiumTier ? 'Premium Tier: 350 BDT' : 'Regular Tier: 330 BDT'}]`;
-    } else if (pkg.items) {
-      detailsString = `${pkg.name} (${pkg.items.join(', ')})`;
-    }
+  const handleAddClick = () => {
+    const contents = pkg.isCustom ? customPicks : pkg.items;
+    const details = pkg.isCustom
+      ? `Custom set: ${customPicks.join(', ')}`
+      : `${pkg.items.join(', ')}`;
 
-    const cartItemData = {
-      id: pkg.id,
-      name: pkg.isCustom && isPremiumTier ? "Customized Package (Premium Tier)" : pkg.name,
-      finalPrice: calculatedPrice,
-      selectedSize: detailsString,
+    onAddToCart?.({
+      // Custom sets with different picks must be separate cart lines
+      id: pkg.isCustom ? `${pkg.id}-${customPicks.join('|')}` : pkg.id,
+      name: pkg.isCustom && isPremiumTier ? 'Customized Package (Premium Tier)' : pkg.name,
+      finalPrice: price,
+      selectedSize: details,
+      contents,
       image: pkg.image,
-      isCombo: true
-    };
+      isCombo: true,
+    });
 
-    if (onAddToCart) {
-      onAddToCart(cartItemData);
-    } else if (onAddPackageToCart) {
-      onAddPackageToCart(cartItemData);
-    }
+    setJustAdded(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setJustAdded(false), 1400);
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-5 flex flex-col justify-between shadow-xs hover:shadow-md transition-all group">
-      <div className="space-y-4">
-        <div className="w-full aspect-[16/10] rounded-xl overflow-hidden bg-gray-50 border border-gray-100 relative">
-          <img 
-            src={pkg.image} 
-            alt={pkg.name} 
-            className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300" 
-          />
-        </div>
+    <article className="group bg-white border border-brand-primary/10 rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-xl hover:border-brand-accent/60 transition-all duration-300">
+      <div className="relative aspect-[16/10] overflow-hidden bg-brand-sage">
+        <img
+          src={pkg.image}
+          alt={pkg.name}
+          loading="lazy"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+        <span className="absolute top-3 left-3 bg-brand-deep/85 backdrop-blur text-brand-accent-soft text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full">
+          Luxury combo
+        </span>
+      </div>
 
-        <div className="flex items-start justify-between gap-2 text-left">
+      <div className="p-6 flex flex-col flex-1 gap-5">
+        <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-serif text-base font-bold text-zinc-900">{pkg.name}</h3>
-            <span className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest block mt-0.5">
-              LUXURY COMBO
-            </span>
+            <h3 className="font-serif text-2xl font-semibold text-brand-primary leading-tight">{pkg.name}</h3>
+            <p className="text-xs text-brand-accent font-semibold mt-0.5">{pkg.bnName}</p>
           </div>
-          <span className="bg-emerald-50 border border-emerald-100 text-emerald-800 font-sans text-xs font-black px-2.5 py-1 rounded-lg">
-            {calculatedPrice} BDT
+          <span className="shrink-0 font-serif text-2xl font-bold text-brand-primary">
+            {price} <span className="text-xs font-sans font-bold text-zinc-400">BDT</span>
           </span>
         </div>
 
         {pkg.gift && (
-          <div className="bg-emerald-600/5 border border-emerald-600/10 rounded-xl p-2.5 flex items-center gap-2 text-left">
-            <Gift className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-            <span className="text-[10px] font-bold text-emerald-800 leading-none">
-              {pkg.gift}
-            </span>
+          <div className="flex items-center gap-2 bg-brand-sage border border-brand-accent/40 rounded-xl px-3 py-2">
+            <Gift className="w-4 h-4 text-brand-primary shrink-0" />
+            <span className="text-xs font-bold text-brand-primary">{pkg.gift}</span>
           </div>
         )}
 
-        <div className="bg-zinc-50 border border-gray-100 rounded-xl p-4 text-left">
+        <div className="bg-brand-light border border-brand-primary/10 rounded-xl p-4 flex-1">
           {pkg.isCustom ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-[10px] uppercase tracking-wider font-black text-zinc-500 block">
-                  Select Your 5 Custom Attars
-                </label>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] uppercase tracking-wider font-black text-zinc-500">
+                  Choose your {SLOTS} attars
+                </p>
                 {isPremiumTier && (
-                  <span className="text-[9px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">
-                    Premium Tier (350 BDT)
+                  <span className="text-[10px] bg-brand-accent/20 text-brand-primary font-bold px-2 py-0.5 rounded-full">
+                    Premium tier
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-zinc-400">
-                (★ চিহ্নিত ৩টির বেশি আতর নিলে ৩৫০৳ প্রযোজ্য হবে)
+              <p className="text-[11px] text-zinc-500 leading-relaxed flex items-start gap-1">
+                <Star className="w-3 h-3 mt-0.5 fill-brand-accent text-brand-accent shrink-0" />
+                Pick more than 3 premium attars (marked ★) to unlock the {PREMIUM_TIER_PRICE} BDT premium price.
               </p>
-              {[0, 1, 2, 3, 4].map((num) => (
-                <div key={num} className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-zinc-400 w-4">{num + 1}.</span>
+              {customPicks.map((pick, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-brand-accent w-4">{i + 1}.</span>
                   <select
-                    value={customDropdowns[num]}
-                    onChange={(e) => handleCustomDropdownChange(num, e.target.value)}
-                    className="w-full bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-900 focus:outline-none focus:border-emerald-700 cursor-pointer shadow-3xs"
+                    value={pick}
+                    onChange={(e) => handlePick(i, e.target.value)}
+                    aria-label={`Attar ${i + 1}`}
+                    className="w-full bg-white border border-zinc-200 rounded-lg px-3 py-2 text-xs font-medium text-zinc-900 focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/30 cursor-pointer"
                   >
-                    {availableAttars.map((ator, index) => (
-                      <option key={index} value={ator.name}>
-                        {ator.name} ({ator.bnName}) {ator.isPremium ? '★' : ''}
+                    {atorsData.map((ator) => (
+                      <option key={ator.id} value={ator.name}>
+                        {ator.name} ({ator.bnName}){ator.isPremium ? ' ★' : ''}
                       </option>
                     ))}
                   </select>
@@ -125,27 +117,38 @@ export default function PackageCard({ pkg, onAddPackageToCart, onAddToCart }) {
               ))}
             </div>
           ) : (
-            <ul className="space-y-2.5 text-xs text-zinc-700 font-medium">
-              {pkg.items && pkg.items.map((item, idx) => (
-                <li key={idx} className="flex items-center gap-2.5 p-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                  <span className="text-zinc-700">{item}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className="text-[11px] uppercase tracking-wider font-black text-zinc-500 mb-3">What’s inside</p>
+              <ul className="space-y-2">
+                {pkg.items?.map((item) => (
+                  <li key={item} className="flex items-center gap-2.5 text-sm text-zinc-700">
+                    <span className="w-1.5 h-1.5 rotate-45 bg-brand-accent shrink-0" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
-      </div>
 
-      <div className="mt-5 pt-1">
         <button
-          onClick={handleAddPackageClick}
+          onClick={handleAddClick}
           type="button"
-          className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-sans font-bold text-[10px] uppercase tracking-widest py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-2xs"
+          className={`w-full font-bold text-xs uppercase tracking-widest py-3.5 rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] ${
+            justAdded ? 'bg-brand-accent text-brand-deep' : 'bg-brand-primary hover:bg-brand-emerald text-white'
+          }`}
         >
-          <ShoppingCart className="w-3.5 h-3.5" /> Add Collection To Cart
+          {justAdded ? (
+            <>
+              <Check className="w-4 h-4" /> Added to cart
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="w-4 h-4" /> Add set to cart
+            </>
+          )}
         </button>
       </div>
-    </div>
+    </article>
   );
 }

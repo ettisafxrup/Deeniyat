@@ -1,11 +1,66 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-primary: #0F3A20; /* Deep Emerald Green */
-  --color-brand-accent: #D4AF37;  /* Premium Gold */
-  --color-brand-light: #FDFBF7;   /* Soft Background */
-  --color-brand-dark: #1A1A1A;    /* Dark Slate */
+  /* Brand palette — deep emerald, antique gold, warm parchment */
+  --color-brand-deep: #0a2a18;
+  --color-brand-primary: #0f3a20;
+  --color-brand-emerald: #14532d;
+  --color-brand-sage: #e8efe6;
+  --color-brand-accent: #c9a24b;
+  --color-brand-accent-soft: #e9d9a8;
+  --color-brand-light: #fbf7ee;
+  --color-brand-dark: #14201a;
 
-  --font-serif: "Cormorant Garamond", serif;
-  --font-sans: "Inter", sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Amiri", "Noto Naskh Arabic", serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-brand-light);
+    color: var(--color-brand-dark);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Eight-pointed star (khatam) lattice, drawn in gold on emerald */
+  .pattern-islamic {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23c9a24b' stroke-width='1' opacity='.28'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='4'/%3E%3Cpath d='M0 40h22M58 40h22M40 0v22M40 58v22'/%3E%3Cpath d='M0 0l8 8M80 0l-8 8M0 80l8-8M80 80l-8-8'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 80px 80px;
+  }
+
+  /* Same lattice, tuned for light backgrounds */
+  .pattern-islamic-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%230f3a20' stroke-width='1' opacity='.07'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='4'/%3E%3Cpath d='M0 40h22M58 40h22M40 0v22M40 58v22'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 80px 80px;
+  }
+
+  /* Mihrab-style arch for framing hero imagery */
+  .arch-frame {
+    border-radius: 999px 999px 1.25rem 1.25rem;
+  }
 }

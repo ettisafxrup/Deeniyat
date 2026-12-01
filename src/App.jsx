@@ -7,6 +7,7 @@ import Shop from './pages/Shop';
 import Packages from './pages/Packages';
 import About from './pages/About';
 import Checkout from './pages/Checkout';
+import Policy from './pages/Policy';
 
 const CART_KEY = 'deeniyat-cart-v1';
 
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="/shop" element={<Shop onAddToCart={handleAddToCart} searchQuery={searchQuery} />} />
           <Route path="/packages" element={<Packages onAddToCart={handleAddToCart} searchQuery={searchQuery} />} />
           <Route path="/about" element={<About />} />
+          <Route path="/policy" element={<Policy />} />
           <Route path="/checkout" element={<Checkout cartItems={cart} onClearCart={() => setCart([])} />} />
         </Routes>
       </main>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShoppingBag, MapPin, CheckCircle2, AlertCircle, Banknote, StickyNote } from 'lucide-react';
+import { ShoppingBag, MapPin, CheckCircle2, AlertCircle, Banknote, StickyNote, MessageCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const deliveryOptions = [
@@ -12,6 +12,22 @@ const deliveryOptions = [
 // Accepts 01XXXXXXXXX, +8801XXXXXXXXX and 8801XXXXXXXXX (operators 013–019)
 const BD_PHONE = /^(?:\+?88)?01[3-9]\d{8}$/;
 
+const SHOP_WHATSAPP = '8801522123642';
+
+// Turns 01XXXXXXXXX / +8801XXXXXXXXX / 8801XXXXXXXXX into 8801XXXXXXXXX (what WhatsApp links expect)
+function toWhatsAppNumber(raw) {
+  const digits = raw.replace(/[\s-]/g, '').replace(/^\+/, '');
+  if (!BD_PHONE.test(digits)) return null;
+  return digits.startsWith('88') ? digits : `88${digits}`;
+}
+
+function makeOrderId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let suffix = '';
+  for (let i = 0; i < 5; i += 1) suffix += chars[Math.floor(Math.random() * chars.length)];
+  return `DE-${suffix}`;
+}
+
 const inputClass =
   'w-full bg-white border border-zinc-200 rounded-xl px-4 py-3 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/30 transition-all';
 
@@ -20,6 +36,8 @@ export default function Checkout({ cartItems = [], onClearCart }) {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
+    whatsapp: '',
+    whatsappSame: true,
     address: '',
     deliveryArea: 'inside-dhaka',
     paymentMethod: 'Cash on Delivery',
@@ -28,7 +46,7 @@ export default function Checkout({ cartItems = [], onClearCart }) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderComplete, setOrderComplete] = useState(false);
-  const [placedTotal, setPlacedTotal] = useState(0);
+  const [placedOrder, setPlacedOrder] = useState(null);
   const [error, setError] = useState('');
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.finalPrice * (item.quantity || 1), 0);
@@ -38,8 +56,8 @@ export default function Checkout({ cartItems = [], onClearCart }) {
   const isPickup = formData.deliveryArea.includes('pickup');
 
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
     if (error) setError('');
   };
 
@@ -55,6 +73,11 @@ export default function Checkout({ cartItems = [], onClearCart }) {
       setError('সঠিক মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)।');
       return;
     }
+    const whatsappNumber = toWhatsAppNumber(formData.whatsappSame ? formData.phone : formData.whatsapp);
+    if (!whatsappNumber) {
+      setError('সঠিক হোয়াটসঅ্যাপ নম্বর দিন (যেমন: 01XXXXXXXXX)।');
+      return;
+    }
     // Without a sheet URL the order would go nowhere — never pretend it succeeded.
     const sheetUrl = import.meta.env.VITE_GOOGLE_SHEET_URL;
     if (!sheetUrl) {
@@ -63,21 +86,27 @@ export default function Checkout({ cartItems = [], onClearCart }) {
     }
     // Bots fill hidden fields; pretend all is well and drop the order.
     if (formData.website) {
-      setPlacedTotal(grandTotal);
+      setPlacedOrder({ orderId: makeOrderId(), total: grandTotal, whatsappNumber, lines: [] });
       setOrderComplete(true);
+      window.scrollTo({ top: 0 });
       return;
     }
 
     setIsSubmitting(true);
     setError('');
 
+    const orderId = makeOrderId();
+    const itemLines = cartItems.map((item) => `${item.name} (${item.selectedSize}) x ${item.quantity || 1}`);
+
     const orderPayload = {
+      orderId,
       customerName: formData.name.trim(),
       customerPhone: formData.phone.trim(),
+      whatsappNumber,
       deliveryAddress: formData.address.trim(),
       deliveryArea: currentDelivery.name,
       deliveryCharge,
-      items: cartItems.map((item) => `${item.name} (${item.selectedSize}) x ${item.quantity || 1}`).join(' | '),
+      items: itemLines.join(' | '),
       subtotal,
       grandTotal,
       paymentMethod: formData.paymentMethod,
@@ -95,9 +124,16 @@ export default function Checkout({ cartItems = [], onClearCart }) {
         body: JSON.stringify(orderPayload),
       });
 
-      setPlacedTotal(grandTotal);
+      setPlacedOrder({
+        orderId,
+        total: grandTotal,
+        whatsappNumber,
+        lines: itemLines,
+        deliveryName: currentDelivery.name,
+      });
       onClearCart?.();
       setOrderComplete(true);
+      window.scrollTo({ top: 0 });
     } catch (err) {
       console.error('Order submission error:', err);
       setError('অর্ডার সাবমিট করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।');
@@ -107,6 +143,17 @@ export default function Checkout({ cartItems = [], onClearCart }) {
   };
 
   if (orderComplete) {
+    const order = placedOrder || { orderId: '', total: 0, whatsappNumber: '', lines: [] };
+    const shownNumber = order.whatsappNumber ? `0${order.whatsappNumber.slice(3)}` : '';
+    const confirmText = [
+      'আসসালামু আলাইকুম, আমি Deeniyat Essence-এ অর্ডার করেছি।',
+      `অর্ডার আইডি: ${order.orderId}`,
+      `নাম: ${formData.name}`,
+      ...order.lines.map((line) => `• ${line}`),
+      `ডেলিভারি: ${order.deliveryName || ''}`,
+      `সর্বমোট: ${order.total} BDT`,
+    ].join('\n');
+
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-6">
         <div className="w-20 h-20 bg-brand-sage text-brand-primary border-2 border-brand-accent rounded-full flex items-center justify-center mx-auto">
@@ -116,16 +163,37 @@ export default function Checkout({ cartItems = [], onClearCart }) {
           جَزَاكَ ٱللَّٰهُ خَيْرًا
         </p>
         <h2 className="font-serif text-4xl font-semibold text-brand-primary">অর্ডার সফলভাবে সম্পন্ন হয়েছে!</h2>
+
+        <div className="inline-block bg-white border border-brand-accent/50 rounded-xl px-5 py-3">
+          <p className="text-[11px] uppercase tracking-widest text-zinc-400 font-bold">অর্ডার আইডি</p>
+          <p className="font-serif text-3xl font-bold text-brand-primary tracking-wider">{order.orderId}</p>
+        </div>
+
         <p className="text-sm text-zinc-600 leading-relaxed">
-          ধন্যবাদ, <strong>{formData.name}</strong>। আপনার অর্ডারটি গ্রহণ করা হয়েছে (মোট {placedTotal} BDT)। খুব দ্রুতই আমাদের
-          প্রতিনিধি আপনার সাথে যোগাযোগ করবেন।
+          ধন্যবাদ, <strong>{formData.name}</strong>। আপনার অর্ডারটি গ্রহণ করা হয়েছে (মোট {order.total} BDT)। আমরা আপনার
+          হোয়াটসঅ্যাপ নম্বর <strong>{shownNumber}</strong>-এ অর্ডার কনফার্মেশন জানাব।
         </p>
-        <button
-          onClick={() => navigate('/')}
-          className="bg-brand-primary hover:bg-brand-emerald text-white font-bold text-xs uppercase tracking-widest px-8 py-3.5 rounded-full transition-colors cursor-pointer"
+
+        <a
+          href={`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(confirmText)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 bg-[#1f8f4e] hover:bg-[#187a41] text-white font-bold text-xs uppercase tracking-widest px-8 py-3.5 rounded-full transition-colors"
         >
-          হোম পেজে ফিরে যান
-        </button>
+          <MessageCircle className="w-4 h-4" /> হোয়াটসঅ্যাপে কনফার্ম করুন
+        </a>
+        <p className="text-[11px] text-zinc-400">
+          এই বাটনে চাপলে আপনার অর্ডারের বিবরণ সহ আমাদের হোয়াটসঅ্যাপ চ্যাট খুলবে — দ্রুত কনফার্মেশনের জন্য।
+        </p>
+
+        <div>
+          <button
+            onClick={() => navigate('/')}
+            className="bg-brand-primary hover:bg-brand-emerald text-white font-bold text-xs uppercase tracking-widest px-8 py-3.5 rounded-full transition-colors cursor-pointer"
+          >
+            হোম পেজে ফিরে যান
+          </button>
+        </div>
       </div>
     );
   }
@@ -191,6 +259,35 @@ export default function Checkout({ cartItems = [], onClearCart }) {
                   placeholder="01XXXXXXXXX"
                   className={inputClass}
                 />
+              </div>
+
+              <div>
+                <label htmlFor="whatsapp" className="text-xs font-bold text-zinc-700 mb-1.5 flex items-center gap-1.5">
+                  <MessageCircle className="w-3.5 h-3.5 text-brand-accent" /> হোয়াটসঅ্যাপ নম্বর * (অর্ডার কনফার্মেশনের জন্য)
+                </label>
+                <label className="flex items-center gap-2 text-xs text-zinc-600 mb-2 cursor-pointer w-fit">
+                  <input
+                    type="checkbox"
+                    name="whatsappSame"
+                    checked={formData.whatsappSame}
+                    onChange={handleInputChange}
+                    className="accent-brand-primary"
+                  />
+                  মোবাইল নম্বরই আমার হোয়াটসঅ্যাপ নম্বর
+                </label>
+                {!formData.whatsappSame && (
+                  <input
+                    id="whatsapp"
+                    type="tel"
+                    name="whatsapp"
+                    required
+                    inputMode="tel"
+                    value={formData.whatsapp}
+                    onChange={handleInputChange}
+                    placeholder="01XXXXXXXXX"
+                    className={inputClass}
+                  />
+                )}
               </div>
 
               <fieldset>
@@ -306,6 +403,14 @@ export default function Checkout({ cartItems = [], onClearCart }) {
                 <span>{error}</span>
               </div>
             )}
+
+            <p className="text-center text-xs text-zinc-500">
+              অর্ডার করার মাধ্যমে আপনি আমাদের{' '}
+              <Link to="/policy" target="_blank" className="font-semibold text-brand-primary underline decoration-brand-accent">
+                ডেলিভারি ও রিটার্ন পলিসি
+              </Link>{' '}
+              মেনে নিচ্ছেন।
+            </p>
 
             <button
               type="submit"

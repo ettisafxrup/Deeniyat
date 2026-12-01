@@ -58,9 +58,6 @@ export default function PackageCard({ pkg, onAddToCart }) {
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <span className="absolute top-3 left-3 bg-brand-deep/85 backdrop-blur text-brand-accent-soft text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full">
-          Luxury combo
-        </span>
       </div>
 
       <div className="p-6 flex flex-col flex-1 gap-5">

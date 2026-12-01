@@ -71,6 +71,9 @@ export default function Footer() {
                 <Link to="/about" className="hover:text-brand-accent transition-colors">Our Story</Link>
               </li>
               <li>
+                <Link to="/policy" className="hover:text-brand-accent transition-colors">Delivery & Return Policy</Link>
+              </li>
+              <li>
                 <Link to="/checkout" className="hover:text-brand-accent transition-colors">Checkout</Link>
               </li>
             </ul>

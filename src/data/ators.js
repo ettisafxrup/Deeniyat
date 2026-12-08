@@ -23,7 +23,7 @@ export const atorsData = [
     id: 3,
     name: "Ahsas Al-Arabian",
     bnName: "এহসাস আল এরাবিয়ান",
-    prices: { "3ml": 110, "6ml": 190 },
+    prices: { "3ml": 110, "6ml": 200 },
     image: "/images/ahsas-al-arabian.jpg",
     type: "Medium & Spicy-Sweet",
     isPremium: true,

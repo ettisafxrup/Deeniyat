@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CustomComboBuilder } from '../components/combo/CustomComboBuilder';
+import { HeroShowcase } from '../components/home/HeroShowcase';
 import { ProductCard } from '../components/product/ProductCard';
 import { ProductImage } from '../components/ui/ProductImage';
 import { SectionHeading } from '../components/ui/SectionHeading';
@@ -22,7 +23,6 @@ import {
   FAMILIES,
   attars,
   combos,
-  getAttar,
 } from '../data/catalog';
 import { formatBdt } from '../lib/format';
 import { whatsappContactLink } from '../features/order/message';
@@ -41,7 +41,6 @@ const steps = [
 ];
 
 export default function Home() {
-  const hero = getAttar('ahsas-al-arabian');
   const featured = attars.slice(0, 8);
   const featuredCombos = combos.filter((combo) => !combo.isCustom);
   const premiumCombo = featuredCombos.find((combo) => combo.slug === 'premium');
@@ -71,7 +70,7 @@ export default function Home() {
 
       <section className="border-b border-line">
         <div className="container-page grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
-          <div>
+          <div className="min-w-0">
             <p className="eyebrow">Pure attar, pure intention</p>
             <h1 className="mt-4 max-w-[13ch] text-[clamp(2.9rem,7vw,5.6rem)] leading-[0.95] text-forest">
               Alcohol-free attar, made for every day.
@@ -97,40 +96,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="relative mx-auto mb-8 w-full max-w-[400px] pb-6 lg:mr-0 lg:max-w-[430px]">
-            <div
-              aria-hidden="true"
-              className="absolute -left-3 -top-3 h-full w-full border border-brass/35 sm:-left-4 sm:-top-4"
-            />
-            {hero && (
-              <div className="relative">
-                <ProductImage
-                  image={hero.image}
-                  priority
-                  sizes="(min-width: 1024px) 430px, 80vw"
-                  className="aspect-[4/5] border border-line"
-                />
-                <div className="absolute -right-3 top-6 border border-line bg-paper px-3.5 py-2.5 sm:-right-5">
-                  <p className="text-[9px] uppercase tracking-[0.16em] text-olive">From</p>
-                  <p className="font-display text-[24px] leading-none text-forest">{formatBdt(70)}</p>
-                </div>
-              </div>
-            )}
-            {hero && (
-              <div className="absolute inset-x-4 bottom-0 flex items-center justify-between gap-3 border border-line bg-paper px-4 py-3">
-                <div className="min-w-0">
-                  <p className="text-[9px] uppercase tracking-[0.16em] text-olive">Featured</p>
-                  <p className="mt-0.5 truncate text-[13px] font-semibold text-forest">{hero.name}</p>
-                </div>
-                <Link
-                  to={`/attar/${hero.slug}`}
-                  className="shrink-0 text-[11px] font-semibold text-forest underline decoration-brass underline-offset-4"
-                >
-                  View
-                </Link>
-              </div>
-            )}
-          </div>
+          <HeroShowcase items={attars} />
         </div>
       </section>
 

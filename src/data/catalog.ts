@@ -12,6 +12,7 @@ import type {
 const attarImage = (slug: string, alt: string, portrait = false): MediaImage => ({
   src: `/media/attars/${slug}-640.webp`,
   srcSet: `/media/attars/${slug}-400.webp 400w, /media/attars/${slug}-640.webp 640w, /media/attars/${slug}-1200.webp 1200w`,
+  thumb: `/media/attars/thumbs/${slug}.webp`,
   width: portrait ? 1086 : 1200,
   height: portrait ? 1448 : 1200,
   alt,

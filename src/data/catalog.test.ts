@@ -64,7 +64,11 @@ describe('catalog', () => {
   it('ships every referenced image at every advertised width', () => {
     const media = [...attars.map((attar) => attar.image), ...combos.map((combo) => combo.image)];
     for (const image of media) {
-      const files = [image.src, ...image.srcSet.split(',').map((entry) => entry.trim().split(' ')[0])];
+      const files = [
+        image.src,
+        ...image.srcSet.split(',').map((entry) => entry.trim().split(' ')[0]),
+        ...(image.thumb ? [image.thumb] : []),
+      ];
       for (const file of files) {
         const path = join(process.cwd(), 'public', file.replace(/^\//, ''));
         expect(existsSync(path), `missing ${file}`).toBe(true);

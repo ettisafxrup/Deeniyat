@@ -49,9 +49,10 @@ src/
     search/         ← catalog filtering and sorting
   components/
     order/          ← OrderForm + slide-over OrderPanel (direct buy and cart checkout)
+    home/           ← swipeable hero showcase
     product/        ← product card with Buy now / Add to cart
     combo/          ← combo card and custom five-attar builder
-    cursor/         ← perfume cursor (petals + mist on acceleration)
+    cursor/         ← crescent-moon calligraphy cursor (stardust + sparks on acceleration)
     layout/         ← header, mobile menu, footer, logo
   pages/            ← one file per route, lazy-loaded except Home
   styles/globals.css← design tokens and base styles
@@ -68,7 +69,8 @@ Everything is typed and lives in `src/data/catalog.ts`. To change a price, edit 
 object. To add an attar:
 
 1. Put the original photo in `brand/source-images/`.
-2. Export WebP versions at 400, 640 and 1200 px wide into `public/media/attars/`.
+2. Export WebP versions at 400, 640 and 1200 px wide into `public/media/attars/`, plus a
+   160 × 200 px thumbnail into `public/media/attars/thumbs/`.
 3. Add an entry to `attars` with a slug, names, family, character, description and prices.
 
 The catalog test checks that every image referenced by the data exists at every advertised width,
@@ -90,10 +92,15 @@ stuck. Every success screen also offers a WhatsApp confirmation.
 ## Performance notes
 
 - Route-level code splitting; Home is eager so the landing page paints immediately.
-- Images are WebP at 400/500/640/800/1200/1400 px, served with `srcset` and `sizes`, lazy-loaded
+- The home hero is a swipeable attar showcase: 160 px thumbnails preview the current bottle, and
+  only the active 640 px product photo is downloaded.
+- Images are WebP at 160/400/500/640/800/1200/1400 px, served with `srcset` and `sizes`, lazy-loaded
   below the fold, and the hero image is preloaded with a high fetch priority.
-- The perfume cursor only runs on fine pointers, respects `prefers-reduced-motion`, pauses when the
-  tab is hidden, and caps particles at 110.
+- The crescent-moon calligraphy cursor only runs on fine pointers, respects `prefers-reduced-motion`, pauses when
+  the tab is hidden, and caps particles at 90. One coalesced `requestAnimationFrame` loop drives the
+  glyph's tilt/scale and the canvas trail, and stops itself when idle — there are no infinite CSS
+  animations. Faster movement throws gold dust and sparks, and clicks emit a small ripple. It
+  hides itself in text fields so the native I-beam takes over.
 - Vercel config sets long-lived caching for hashed assets and a month for media.
 - `robots.txt`, `sitemap.xml`, per-page canonical/OG/Twitter tags and JSON-LD are included.
 

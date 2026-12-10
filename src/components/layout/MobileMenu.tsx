@@ -1,8 +1,9 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { SITE } from '../../data/site';
 import { whatsappContactLink } from '../../features/order/message';
+import { formatBdt } from '../../lib/format';
 import { Logo } from './Logo';
 
 const links = [
@@ -35,6 +36,15 @@ export function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange
           </div>
 
           <nav className="flex-1 overflow-y-auto px-5 py-6">
+            <Link
+              to="/shop#search"
+              onClick={() => onOpenChange(false)}
+              className="mb-5 flex items-center gap-2.5 border border-line bg-white px-3.5 py-3 text-[13px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
+            >
+              <Search className="h-4 w-4 text-brass-ink" aria-hidden="true" />
+              Search attars, combos and gift sets
+            </Link>
+
             <ul className="space-y-1">
               {links.map((link) => (
                 <li key={link.to}>
@@ -43,16 +53,43 @@ export function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange
                     onClick={() => onOpenChange(false)}
                     className={({ isActive }) =>
                       `flex items-center justify-between border-b border-line-soft py-4 text-[19px] transition-colors ${
-                        isActive ? 'text-forest' : 'text-ink-soft hover:text-forest'
+                        isActive
+                          ? 'font-medium text-forest'
+                          : 'text-ink-soft hover:text-forest'
                       }`
                     }
                   >
-                    {link.label}
-                    <ArrowRight className="h-4 w-4 text-brass-ink" />
+                    {({ isActive }) => (
+                      <>
+                        <span className="flex items-center gap-3">
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                              isActive ? 'bg-brass' : 'bg-transparent'
+                            }`}
+                          />
+                          {link.label}
+                        </span>
+                        <ArrowRight
+                          className={`h-4 w-4 transition-colors ${
+                            isActive ? 'text-brass-ink' : 'text-brass-ink/55'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </>
+                    )}
                   </NavLink>
                 </li>
               ))}
             </ul>
+
+            <div className="mt-6 border border-line bg-paper-2/60 px-4 py-3 text-[12px] leading-relaxed text-ink-soft">
+              <p className="font-semibold text-forest">{SITE.campuses}</p>
+              <p className="mt-1">
+                Cash on delivery, bKash, or collect your order on campus. Delivery from{' '}
+                {formatBdt(60)} inside Dhaka.
+              </p>
+            </div>
 
             <div className="mt-8 rounded-[4px] border border-line bg-white p-4">
               <p className="eyebrow mb-2">Need help?</p>

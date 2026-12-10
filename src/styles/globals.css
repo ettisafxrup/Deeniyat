@@ -32,6 +32,8 @@
 
   --animate-accordion-down: accordion-down 0.22s ease-out;
   --animate-accordion-up: accordion-up 0.22s ease-out;
+  --animate-hero-in-right: hero-in-right 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-hero-in-left: hero-in-left 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 @keyframes accordion-down {
@@ -53,6 +55,28 @@
   to {
     height: 0;
     opacity: 0;
+  }
+}
+
+@keyframes hero-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(38px, 0, 0) scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-38px, 0, 0) scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -206,41 +230,26 @@
     contain: strict;
   }
 
-  .perfume-ring {
+  .perfume-moon {
     position: fixed;
     left: 0;
     top: 0;
-    width: 28px;
-    height: 28px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(169, 129, 69, 0.55);
-    border-radius: 999px;
-    background: rgba(246, 241, 231, 0.14);
-    box-shadow: 0 0 0 1px rgba(246, 241, 231, 0.28) inset;
-    transition:
-      opacity 0.25s ease,
-      transform 0.09s linear;
+    width: 44px;
+    height: 44px;
+    transition: opacity 0.2s ease;
     will-change: transform;
   }
 
-  .perfume-ring__inner {
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: #123326;
-    transition:
-      transform 0.18s ease,
-      background-color 0.18s ease;
+  .perfume-moon__inner {
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 50%;
+    will-change: transform;
   }
 
-  .perfume-ring[data-hover="true"] .perfume-ring__inner {
-    transform: scale(2.4);
-    background: rgba(169, 129, 69, 0.95);
-  }
-
-  .perfume-ring[data-pressed="true"] .perfume-ring__inner {
-    transform: scale(0.65);
+  .perfume-moon svg {
+    display: block;
+    overflow: visible;
   }
 }
 

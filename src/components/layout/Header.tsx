@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { Menu, Search, ShoppingBag } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Menu, MessageCircle, Search, ShoppingBag } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { useCart } from '../../features/cart/CartContext';
 import { SITE } from '../../data/site';
+import { whatsappContactLink } from '../../features/order/message';
+import { cn } from '../../lib/cn';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
 
@@ -17,73 +19,123 @@ const links = [
 export function Header() {
   const { count, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 8);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
     <>
       <div className="bg-forest text-paper">
         <div className="container-page flex min-h-9 items-center justify-between gap-4 py-1.5 text-[11px] tracking-wide">
           <p className="truncate">{SITE.campuses}</p>
-          <p className="hidden shrink-0 text-paper/70 sm:block">
-            Cash on delivery · bKash · {SITE.serviceArea}
-          </p>
+          <div className="flex shrink-0 items-center gap-4">
+            <Link
+              to="/delivery"
+              className="hidden text-paper/70 transition-colors hover:text-paper sm:inline"
+            >
+              Delivery &amp; payment
+            </Link>
+            <a
+              href={whatsappContactLink()}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-brass-soft"
+            >
+              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">WhatsApp</span>
+              <span className="tabular-nums">{SITE.whatsapp.display}</span>
+            </a>
+          </div>
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
-        <div className="container-page flex h-[68px] items-center justify-between gap-6">
+      <header
+        className={cn(
+          'sticky top-0 z-40 border-b bg-paper/95 backdrop-blur transition-[box-shadow,border-color] duration-300 supports-[backdrop-filter]:bg-paper/85',
+          scrolled
+            ? 'border-line shadow-[0_16px_40px_-32px_rgba(11,36,25,0.6)]'
+            : 'border-line-soft',
+        )}
+      >
+        <div className="container-page flex h-16 items-center justify-between gap-4 sm:h-[72px] sm:gap-6">
           <Logo />
 
           <nav aria-label="Main navigation" className="hidden lg:block">
-            <ul className="flex items-center gap-7">
+            <ul className="flex h-[72px] items-stretch gap-8">
               {links.map((link) => (
                 <li key={link.to}>
                   <NavLink
                     to={link.to}
                     className={({ isActive }) =>
-                      `relative py-2 text-[13px] font-medium transition-colors ${
-                        isActive
-                          ? 'text-forest after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-forest'
-                          : 'text-ink-soft hover:text-forest'
-                      }`
+                      cn(
+                        'group relative flex h-full items-center text-[13px] font-medium transition-colors',
+                        isActive ? 'text-forest' : 'text-ink-soft hover:text-forest',
+                      )
                     }
                   >
-                    {link.label}
+                    {({ isActive }) => (
+                      <>
+                        {link.label}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'absolute inset-x-0 bottom-[19px] h-[1.5px] origin-left bg-forest transition-transform duration-300',
+                            isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
+                          )}
+                        />
+                      </>
+                    )}
                   </NavLink>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <div className="flex items-center gap-0.5 sm:gap-1">
+          <div className="flex items-center gap-1">
             <Link
               to="/shop#search"
               aria-label="Search attars"
-              className="rounded-full p-2.5 text-forest transition-colors hover:bg-paper-2"
+              title="Search attars"
+              className="flex items-center gap-2 rounded-[2px] p-2.5 text-forest transition-colors hover:bg-paper-2"
             >
-              <Search className="h-[18px] w-[18px]" />
+              <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span className="hidden text-[12px] font-medium xl:inline">Search</span>
             </Link>
 
             <button
               type="button"
               onClick={openCart}
               aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`}
-              className="relative rounded-full p-2.5 text-forest transition-colors hover:bg-paper-2"
+              className="flex items-center gap-2 rounded-[2px] p-2.5 text-forest transition-colors hover:bg-paper-2"
             >
-              <ShoppingBag className="h-[18px] w-[18px]" />
-              {count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 text-[10px] font-bold leading-none text-forest-deep">
-                  {count}
-                </span>
-              )}
+              <span className="relative">
+                <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
+                {count > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 text-[10px] font-bold leading-none text-forest-deep"
+                  >
+                    {count}
+                  </span>
+                )}
+              </span>
+              <span className="hidden text-[12px] font-medium sm:inline">Cart</span>
             </button>
+
+            <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-line sm:block" />
 
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
-              className="rounded-full p-2.5 text-forest transition-colors hover:bg-paper-2 lg:hidden"
+              className="rounded-[2px] p-2.5 text-forest transition-colors hover:bg-paper-2 lg:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </div>

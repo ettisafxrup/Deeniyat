@@ -6,6 +6,7 @@ export type Intensity = 1 | 2 | 3;
 export type MediaImage = {
   src: string;
   srcSet: string;
+  thumb?: string;
   width: number;
   height: number;
   alt: string;

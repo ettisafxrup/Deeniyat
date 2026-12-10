@@ -1,4 +1,13 @@
-import { ArrowRight, Check, Gift, MessageCircle, ShoppingBag, Star } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Gift,
+  MapPin,
+  MessageCircle,
+  Plus,
+  ShoppingBag,
+  Star,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ProductCard } from '../components/product/ProductCard';
@@ -38,10 +47,15 @@ export default function AttarDetail() {
   const { openSingle } = useOrder();
   const { showToast } = useToast();
 
-  const related = useMemo(
-    () => attars.filter((item) => item.slug !== slug).slice(0, 4),
-    [slug],
-  );
+  const related = useMemo(() => {
+    const others = attars.filter((item) => item.slug !== slug);
+    return [...others]
+      .sort(
+        (a, b) =>
+          Number(b.family === attar?.family) - Number(a.family === attar?.family),
+      )
+      .slice(0, 4);
+  }, [slug, attar?.family]);
 
   if (!attar) {
     return (
@@ -104,16 +118,29 @@ export default function AttarDetail() {
       />
 
       <Container className="py-8 pb-28 sm:py-10 lg:pb-12">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[11px] text-ink-soft/70">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[11px] text-ink-soft/70">
+          <Link to="/" className="transition-colors hover:text-forest">
+            Home
+          </Link>
+          <span aria-hidden="true">/</span>
           <Link to="/shop" className="transition-colors hover:text-forest">
             Shop
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="text-forest">{attar.name}</span>
+          <Link
+            to={`/shop?family=${attar.family}`}
+            className="transition-colors hover:text-forest"
+          >
+            {FAMILY_LABELS[attar.family]}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="text-forest">
+            {attar.name}
+          </span>
         </nav>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-          <div>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-14">
+          <div className="lg:sticky lg:top-[92px]">
             <div className="relative overflow-hidden border border-line bg-white">
               <ProductImage
                 image={attar.image}
@@ -152,13 +179,50 @@ export default function AttarDetail() {
               {attar.nameBn}
             </p>
 
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-ink-soft">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="uppercase tracking-[0.12em] text-olive">Intensity</span>
+                <span className="flex items-end gap-0.5" aria-hidden="true">
+                  {[1, 2, 3].map((level) => (
+                    <span
+                      key={level}
+                      className={`w-1.5 rounded-full ${
+                        level <= attar.intensity ? 'bg-brass' : 'bg-line'
+                      }`}
+                      style={{ height: `${4 + level * 2}px` }}
+                    />
+                  ))}
+                </span>
+                <span className="sr-only">{attar.intensity} out of 3</span>
+              </span>
+              <span className="text-line" aria-hidden="true">
+                ·
+              </span>
+              <span>{attar.character}</span>
+              <span className="text-line" aria-hidden="true">
+                ·
+              </span>
+              <span>{FAMILY_LABELS[attar.family]} family</span>
+            </div>
+
             <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{attar.description}</p>
+
+            {(attar.slug === 'armani' || attar.slug === 'cool-water') && (
+              <p className="mt-3 border-l-2 border-brass/60 pl-3 text-[11.5px] leading-relaxed text-ink-soft/80">
+                Inspired scent profile only. Deeniyat is independent and not affiliated with any
+                designer fragrance house.
+              </p>
+            )}
 
             <div className="mt-6 rounded-[4px] border border-line bg-white p-4 sm:p-5">
               <div className="flex items-baseline justify-between gap-4">
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.16em] text-olive">Your selection</p>
-                  <p className="mt-1 font-display text-[36px] leading-none text-forest">
+                  <p
+                    aria-live="polite"
+                    aria-atomic="true"
+                    className="mt-1 font-display text-[36px] leading-none text-forest"
+                  >
                     {formatBdt(total)}
                   </p>
                   <p className="mt-1 text-[11px] text-ink-soft/80">
@@ -204,7 +268,14 @@ export default function AttarDetail() {
                   Add to cart
                 </button>
               </div>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] text-ink-soft/65">
+              <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-[11px] leading-relaxed text-ink-soft/65">
+                <MapPin className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>
+                  Delivery {formatBdt(60)} in Dhaka, {formatBdt(120)} outside · free pickup at BUET
+                  &amp; KUET
+                </span>
+              </p>
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-ink-soft/65">
                 <Check className="h-3 w-3" /> No account needed. We confirm on WhatsApp.
               </p>
             </div>
@@ -327,14 +398,22 @@ export default function AttarDetail() {
         </section>
       </Container>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-3">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-2.5">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12px] font-semibold text-forest">{attar.name}</p>
-            <p className="text-[11px] text-ink-soft">
+            <p className="truncate text-[11px] text-ink-soft">
               {formatBdt(total)} · {size} {bottle === 'spray' ? 'spray' : 'roll-on'}
             </p>
           </div>
+          <button
+            type="button"
+            onClick={handleAdd}
+            aria-label={`Add ${attar.name} to cart`}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border border-line bg-white text-forest transition-colors hover:border-forest hover:bg-forest hover:text-paper"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
           <button type="button" onClick={() => openSingle(line)} className="btn btn-primary">
             Buy now <ArrowRight className="h-4 w-4" />
           </button>

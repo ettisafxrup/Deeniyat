@@ -1,0 +1,180 @@
+import { ArrowRight, Check, Gift, MessageCircle, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ComboCard } from '../components/combo/ComboCard';
+import { CustomComboBuilder } from '../components/combo/CustomComboBuilder';
+import { Container } from '../components/ui/Container';
+import { SectionHeading } from '../components/ui/SectionHeading';
+import { Seo } from '../components/ui/Seo';
+import { CUSTOM_BASE_PRICE, CUSTOM_PREMIUM_PRICE, combos } from '../data/catalog';
+import { whatsappContactLink } from '../features/order/message';
+import { formatBdt } from '../lib/format';
+
+const comparisons = [
+  { label: 'Price', regular: '৳300', premium: '৳350', custom: `৳${CUSTOM_BASE_PRICE}–${CUSTOM_PREMIUM_PRICE}` },
+  { label: 'Attars inside', regular: '5', premium: '5', custom: '5 — your choice' },
+  { label: 'Tasbih', regular: 'Included', premium: 'Premium tasbih', custom: 'Included' },
+  { label: 'Best for', regular: 'First-time gifts', premium: 'A richer gift', custom: 'A personal gift' },
+];
+
+export default function Combos() {
+  const readyMade = combos.filter((combo) => !combo.isCustom);
+
+  return (
+    <>
+      <Seo
+        title="Attar combo packages"
+        description="Deeniyat gift sets: five attars with a free tasbih from ৳300. Choose Regular, Premium, or build a custom set from any five attars."
+        path="/combos"
+        jsonLd={readyMade.map((combo) => ({
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: combo.name,
+          description: combo.description,
+          image: `https://deeniyat-wine.vercel.app${combo.image.src}`,
+          brand: { '@type': 'Brand', name: 'Deeniyat' },
+          offers: {
+            '@type': 'Offer',
+            price: combo.price,
+            priceCurrency: 'BDT',
+            availability: 'https://schema.org/InStock',
+          },
+        }))}
+      />
+
+      <section className="border-b border-line bg-paper-2/40">
+        <Container className="py-10 sm:py-14">
+          <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+            <div>
+              <p className="eyebrow">Gift sets</p>
+              <h1 className="mt-3 max-w-[18ch] text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.95] text-forest">
+                Five attars. One free tasbih.
+              </h1>
+              <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+                A complete fragrance wardrobe in one box. Choose a ready-made set, or pick the five
+                attars you want and we will pack them for you.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="border border-line bg-white px-4 py-3">
+                <p className="text-[10px] uppercase tracking-[0.14em] text-olive">Sets from</p>
+                <p className="mt-1 font-display text-[32px] leading-none text-forest">
+                  {formatBdt(300)}
+                </p>
+                <p className="mt-1 text-[11px] text-ink-soft/70">Free tasbih inside</p>
+              </div>
+              <div className="border border-line bg-white px-4 py-3">
+                <p className="text-[10px] uppercase tracking-[0.14em] text-olive">Delivery</p>
+                <p className="mt-1 font-display text-[32px] leading-none text-forest">
+                  {formatBdt(60)}
+                </p>
+                <p className="mt-1 text-[11px] text-ink-soft/70">Inside Dhaka · free pickup</p>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <Container className="py-12 sm:py-16">
+        <div className="grid gap-8 lg:grid-cols-2">
+          {readyMade.map((combo) => (
+            <ComboCard key={combo.slug} combo={combo} />
+          ))}
+        </div>
+
+        <div className="mt-12 overflow-x-auto">
+          <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
+            <caption className="sr-only">Comparison of Deeniyat combo packages</caption>
+            <thead>
+              <tr className="border-b border-forest bg-forest text-paper">
+                <th scope="col" className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                  Compare
+                </th>
+                <th scope="col" className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                  Regular
+                </th>
+                <th scope="col" className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                  Premium
+                </th>
+                <th scope="col" className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                  Custom
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparisons.map((row) => (
+                <tr key={row.label} className="border-b border-line bg-white">
+                  <th scope="row" className="px-4 py-3 font-medium text-ink-soft">
+                    {row.label}
+                  </th>
+                  <td className="px-4 py-3 text-ink">{row.regular}</td>
+                  <td className="px-4 py-3 text-ink">{row.premium}</td>
+                  <td className="px-4 py-3 text-ink">{row.custom}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          {[
+            { icon: Gift, title: 'Gift-ready', text: 'Every set arrives in a box with a free tasbih.' },
+            { icon: Sparkles, title: 'Real attar oil', text: 'Alcohol-free oils, not alcohol-based perfume.' },
+            { icon: MessageCircle, title: 'Personal help', text: 'Not sure which set? Ask us on WhatsApp.' },
+          ].map(({ icon: Icon, title, text }) => (
+            <div key={title} className="flex items-start gap-3 border border-line bg-white p-4">
+              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brass-ink" />
+              <div>
+                <p className="text-[13px] font-semibold text-forest">{title}</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-ink-soft/75">{text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-14">
+          <CustomComboBuilder />
+        </div>
+
+        <section className="mt-14 border border-line bg-white p-6 sm:p-8">
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+            <div>
+              <SectionHeading
+                eyebrow="How the custom set works"
+                title="Pick five. We pack the rest."
+                intro="Start from the Regular set and change any pick above. The price updates as you go: ৳330 for three or fewer premium picks, ৳350 for four or five."
+              />
+              <ul className="mt-4 space-y-2 text-[13px] text-ink-soft">
+                {[
+                  'Premium attars are marked with a star in the picker.',
+                  'Every set includes five 3ml roll-on bottles and a free tasbih.',
+                  'Need 6ml bottles or a spray? Message us and we will quote it.',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass-ink" /> {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border border-line bg-paper p-5 text-center">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-olive">Prefer to talk?</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
+                Tell us who the gift is for and we will suggest a set.
+              </p>
+              <a
+                href={whatsappContactLink('আসসালামু আলাইকুম, আমি একটি কম্বো প্যাকেজ সম্পর্কে পরামর্শ চাই।')}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-primary mt-4 w-full"
+              >
+                <MessageCircle className="h-4 w-4" /> WhatsApp us
+              </a>
+              <Link to="/shop" className="link-arrow mt-4 justify-center">
+                Browse single attars <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      </Container>
+    </>
+  );
+}

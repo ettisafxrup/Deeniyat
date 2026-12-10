@@ -1,0 +1,345 @@
+import { ArrowRight, Check, Gift, MessageCircle, ShoppingBag, Star } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ProductCard } from '../components/product/ProductCard';
+import { Accordion } from '../components/ui/Accordion';
+import { Container } from '../components/ui/Container';
+import { OptionGroup } from '../components/ui/OptionGroup';
+import { ProductImage } from '../components/ui/ProductImage';
+import { QuantityStepper } from '../components/ui/QuantityStepper';
+import { Seo } from '../components/ui/Seo';
+import { useToast } from '../components/ui/Toast';
+import {
+  BOTTLE_OPTIONS,
+  CUSTOM_PREMIUM_PRICE,
+  FAMILY_LABELS,
+  SIZE_OPTIONS,
+  SPRAY_EXTRA,
+  attars,
+  combos,
+  getAttar,
+  getAttarPrice,
+} from '../data/catalog';
+import { SITE } from '../data/site';
+import type { Bottle, Size } from '../data/types';
+import { useCart } from '../features/cart/CartContext';
+import { useOrder } from '../features/order/OrderContext';
+import { whatsappProductLink } from '../features/order/message';
+import { formatBdt } from '../lib/format';
+
+export default function AttarDetail() {
+  const { slug = '' } = useParams();
+  const attar = getAttar(slug);
+  const [size, setSize] = useState<Size>('3ml');
+  const [bottle, setBottle] = useState<Bottle>('roll-on');
+  const [quantity, setQuantity] = useState(1);
+
+  const { addLine, openCart } = useCart();
+  const { openSingle } = useOrder();
+  const { showToast } = useToast();
+
+  const related = useMemo(
+    () => attars.filter((item) => item.slug !== slug).slice(0, 4),
+    [slug],
+  );
+
+  if (!attar) {
+    return (
+      <Container className="py-24 text-center">
+        <p className="eyebrow">404</p>
+        <h1 className="mt-3 text-[clamp(2.2rem,5vw,3.5rem)] text-forest">Attar not found</h1>
+        <p className="mx-auto mt-3 max-w-md text-[14px] leading-relaxed text-ink-soft">
+          That attar may have been renamed or removed. Browse the full collection instead.
+        </p>
+        <Link to="/shop" className="btn btn-primary mt-6">
+          See all attars <ArrowRight className="h-4 w-4" />
+        </Link>
+      </Container>
+    );
+  }
+
+  const price = getAttarPrice(attar, size, bottle);
+  const total = price * quantity;
+  const line = { kind: 'attar' as const, slug: attar.slug, size, bottle, quantity };
+  const inCombos = combos.filter((combo) => combo.items.includes(attar.slug));
+  const sizeChoices = SIZE_OPTIONS.map((option) => ({
+    ...option,
+    label: `${option.label} · ${formatBdt(attar.prices[option.id])}`,
+  }));
+
+  const handleAdd = () => {
+    addLine(line);
+    showToast(`${attar.name} added to cart`, {
+      actionLabel: 'View cart',
+      onAction: openCart,
+    });
+  };
+
+  return (
+    <>
+      <Seo
+        title={`${attar.name} attar`}
+        description={`${attar.description} 3ml from ${formatBdt(attar.prices['3ml'])}, 6ml from ${formatBdt(attar.prices['6ml'])}. Alcohol-free, delivered across Bangladesh.`}
+        path={`/attar/${attar.slug}`}
+        type="product"
+        image={attar.image.src}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: `${attar.name} attar`,
+          description: attar.description,
+          image: `${SITE.url}${attar.image.src}`,
+          brand: { '@type': 'Brand', name: 'Deeniyat' },
+          category: 'Attar',
+          offers: {
+            '@type': 'AggregateOffer',
+            priceCurrency: 'BDT',
+            lowPrice: attar.prices['3ml'],
+            highPrice: attar.prices['6ml'] + SPRAY_EXTRA,
+            offerCount: 4,
+            availability: 'https://schema.org/InStock',
+            seller: { '@type': 'Organization', name: 'Deeniyat' },
+          },
+        }}
+      />
+
+      <Container className="py-8 pb-28 sm:py-10 lg:pb-12">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[11px] text-ink-soft/70">
+          <Link to="/shop" className="transition-colors hover:text-forest">
+            Shop
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-forest">{attar.name}</span>
+        </nav>
+
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+          <div>
+            <div className="relative overflow-hidden border border-line bg-white">
+              <ProductImage
+                image={attar.image}
+                priority
+                sizes="(min-width: 1024px) 52vw, 92vw"
+                className="aspect-square"
+              />
+              {attar.isPremium && (
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[2px] bg-paper/95 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-brass-ink">
+                  <Star className="h-3 w-3 fill-current" /> Premium
+                </span>
+              )}
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              {[
+                ['Alcohol-free', 'Pure attar oil'],
+                ['3ml & 6ml', 'Roll-on or spray'],
+                ['Free pickup', 'BUET & KUET'],
+              ].map(([title, text]) => (
+                <div key={title} className="border border-line bg-white px-3 py-2.5">
+                  <p className="text-[11px] font-semibold text-forest">{title}</p>
+                  <p className="mt-0.5 text-[10px] text-ink-soft/70">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="eyebrow">
+              {FAMILY_LABELS[attar.family]} · Intensity {attar.intensity}/3
+            </p>
+            <h1 className="mt-3 text-[clamp(2.4rem,5.5vw,4.2rem)] leading-[0.98] text-forest">
+              {attar.name}
+            </h1>
+            <p lang="bn" className="mt-2 text-[15px] text-brass-ink">
+              {attar.nameBn}
+            </p>
+
+            <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{attar.description}</p>
+
+            <div className="mt-6 rounded-[4px] border border-line bg-white p-4 sm:p-5">
+              <div className="flex items-baseline justify-between gap-4">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-olive">Your selection</p>
+                  <p className="mt-1 font-display text-[36px] leading-none text-forest">
+                    {formatBdt(total)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-ink-soft/80">
+                    {size} · {bottle === 'spray' ? 'Spray bottle' : 'Roll-on'} ·{' '}
+                    {formatBdt(price)} each
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-forest">
+                  <Check className="h-3 w-3" /> In stock
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                <OptionGroup
+                  label="Size"
+                  options={sizeChoices}
+                  value={size}
+                  onChange={setSize}
+                />
+                <OptionGroup
+                  label="Bottle"
+                  options={BOTTLE_OPTIONS}
+                  value={bottle}
+                  onChange={setBottle}
+                />
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-olive">
+                    Quantity
+                  </span>
+                  <QuantityStepper value={quantity} onChange={setQuantity} />
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => openSingle(line)}
+                  className="btn btn-primary flex-1"
+                >
+                  <ShoppingBag className="h-4 w-4" /> Buy now · {formatBdt(total)}
+                </button>
+                <button type="button" onClick={handleAdd} className="btn btn-secondary">
+                  Add to cart
+                </button>
+              </div>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] text-ink-soft/65">
+                <Check className="h-3 w-3" /> No account needed. We confirm on WhatsApp.
+              </p>
+            </div>
+
+            <div className="mt-5 grid gap-2 text-[12px] text-ink-soft sm:grid-cols-2">
+              <a
+                href={whatsappProductLink(attar.name)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 border border-line bg-white px-3.5 py-3 transition-colors hover:border-forest hover:text-forest"
+              >
+                <MessageCircle className="h-4 w-4 text-brass-ink" /> Ask about this scent
+              </a>
+              <Link
+                to="/delivery"
+                className="flex items-center gap-2 border border-line bg-white px-3.5 py-3 transition-colors hover:border-forest hover:text-forest"
+              >
+                <Gift className="h-4 w-4 text-brass-ink" /> Delivery & returns
+              </Link>
+            </div>
+
+            {inCombos.length > 0 && (
+              <div className="mt-5 border border-brass/40 bg-paper-2/50 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brass-ink">
+                  Also inside these gift sets
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {inCombos.map((combo) => (
+                    <Link
+                      key={combo.slug}
+                      to="/combos"
+                      className="inline-flex items-center gap-1.5 border border-line bg-white px-3 py-1.5 text-[11px] font-medium text-forest transition-colors hover:border-forest"
+                    >
+                      {combo.name} · {formatBdt(combo.price)}
+                    </Link>
+                  ))}
+                  {attar.isPremium && (
+                    <Link
+                      to="/combos#custom"
+                      className="inline-flex items-center gap-1.5 border border-line bg-white px-3 py-1.5 text-[11px] font-medium text-forest transition-colors hover:border-forest"
+                    >
+                      Custom set · from {formatBdt(CUSTOM_PREMIUM_PRICE)}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-6">
+              <Accordion
+                items={[
+                  {
+                    value: 'profile',
+                    title: 'Fragrance profile',
+                    content: (
+                      <div className="space-y-2">
+                        <p>
+                          {FAMILY_LABELS[attar.family]} family · {attar.character}. Intensity{' '}
+                          {attar.intensity}/3.
+                        </p>
+                        <p>
+                          Attar oils sit close to the skin. Longevity varies with the scent, skin
+                          and weather; stronger ouds and musks tend to last longer than fresh
+                          aquatics.
+                        </p>
+                      </div>
+                    ),
+                  },
+                  {
+                    value: 'size',
+                    title: 'Size and bottle',
+                    content: (
+                      <p>
+                        3ml is a good way to try a scent; 6ml lasts longer. Roll-on is the classic
+                        attar bottle and is included in the listed price. A spray bottle adds{' '}
+                        {formatBdt(SPRAY_EXTRA)}.
+                      </p>
+                    ),
+                  },
+                  {
+                    value: 'delivery',
+                    title: 'Delivery and payment',
+                    content: (
+                      <p>
+                        Cash on delivery or bKash. Delivery is {formatBdt(60)} inside Dhaka and{' '}
+                        {formatBdt(120)} outside Dhaka, with free pickup at BUET and KUET. We aim
+                        for 3 days inside Dhaka and 5 days outside.
+                      </p>
+                    ),
+                  },
+                  {
+                    value: 'disclaimer',
+                    title: 'About the name',
+                    content: (
+                      <p>
+                        Some product names describe a familiar scent profile. Deeniyat is an
+                        independent Bangladeshi attar brand and is not affiliated with, endorsed by
+                        or connected to any designer fragrance house.
+                      </p>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        </div>
+
+        <section className="mt-16 border-t border-line pt-10">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] text-forest">You may also like</h2>
+            <Link to="/shop" className="link-arrow hidden sm:inline-flex">
+              All attars <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+            {related.map((item) => (
+              <ProductCard key={item.slug} attar={item} />
+            ))}
+          </div>
+        </section>
+      </Container>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[12px] font-semibold text-forest">{attar.name}</p>
+            <p className="text-[11px] text-ink-soft">
+              {formatBdt(total)} · {size} {bottle === 'spray' ? 'spray' : 'roll-on'}
+            </p>
+          </div>
+          <button type="button" onClick={() => openSingle(line)} className="btn btn-primary">
+            Buy now <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}

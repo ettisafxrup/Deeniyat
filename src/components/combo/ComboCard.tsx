@@ -26,11 +26,12 @@ export function ComboCard({ combo }: { combo: Combo }) {
   };
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[4px] border border-line bg-white">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[4px] border border-line bg-white transition-colors duration-300 hover:border-forest/45">
       <ProductImage
         image={combo.image}
         sizes="(min-width: 1024px) 45vw, 90vw"
         className="aspect-[16/10]"
+        imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
       />
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">

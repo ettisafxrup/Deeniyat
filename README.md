@@ -121,3 +121,4 @@ Deeniyat is an independent Bangladeshi attar brand. Some product names (for exam
 is no affiliation with any designer fragrance house. Keep that disclaimer if you reuse the design.
 
 Product photography, the logo and the name belong to Deeniyat.
+# Deeniyat

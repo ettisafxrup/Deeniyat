@@ -38,7 +38,7 @@ export function OptionGroup<T extends string>({
               disabled={option.disabled}
               onClick={() => onChange(option.id)}
               className={cn(
-                'flex min-h-11 flex-col items-start justify-center rounded-[2px] border px-3.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+                'press flex min-h-11 flex-col items-start justify-center rounded-[2px] border px-3.5 py-2 text-left disabled:cursor-not-allowed disabled:opacity-40',
                 selected
                   ? 'border-forest bg-forest text-paper'
                   : 'border-line bg-white text-ink hover:border-forest/50',

@@ -29,7 +29,7 @@ export function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange
               <button
                 type="button"
                 aria-label="Close menu"
-                className="rounded-full p-2 text-forest transition-colors hover:bg-paper-2"
+                className="press-sm rounded-full p-2 text-forest hover:bg-paper-2"
               >
                 <X className="h-5 w-5" />
               </button>

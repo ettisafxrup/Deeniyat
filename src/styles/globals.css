@@ -34,6 +34,7 @@
   --animate-accordion-up: accordion-up 0.22s ease-out;
   --animate-hero-in-right: hero-in-right 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
   --animate-hero-in-left: hero-in-left 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-badge-pop: badge-pop 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 @keyframes accordion-down {
@@ -55,6 +56,18 @@
   to {
     height: 0;
     opacity: 0;
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
@@ -133,6 +146,14 @@
     color: var(--color-paper);
   }
 
+  a,
+  button,
+  label,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-brass);
     outline-offset: 3px;
@@ -189,6 +210,80 @@
     @apply bg-paper text-forest hover:bg-paper-2;
   }
 
+  /* Hover/press micro-interactions: transform + colors only, so everything
+     runs on the compositor with no layout or paint-heavy property changes. */
+  .btn {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.16s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .btn:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled):hover {
+      transform: scale(0.98);
+    }
+  }
+
+  .press,
+  .press-sm {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      opacity 0.2s ease,
+      transform 0.18s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .press-sm:active {
+    transform: scale(0.9);
+  }
+
+  .title-link {
+    background-image: linear-gradient(var(--color-brass), var(--color-brass));
+    background-repeat: no-repeat;
+    background-position: 0 96%;
+    background-size: 0% 1.5px;
+    transition: background-size 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .title-link:hover,
+  .group:hover .title-link {
+    background-size: 100% 1.5px;
+  }
+
+  .link-arrow svg {
+    transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .link-arrow:hover svg {
+      transform: translateX(3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn:hover,
+    .btn:active,
+    .press:active,
+    .press-sm:active {
+      transform: none;
+    }
+  }
+
   .field {
     @apply w-full rounded-[2px] border border-line bg-white px-3.5 py-3 text-[15px] text-ink placeholder:text-ink-soft/45 transition-colors focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/10;
   }
@@ -203,6 +298,10 @@
 
   .field-error {
     @apply mt-1 block text-[12px] font-medium text-danger;
+  }
+
+  .field:hover {
+    border-color: var(--color-olive-soft);
   }
 
   .card {

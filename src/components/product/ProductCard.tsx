@@ -39,13 +39,13 @@ export function ProductCard({ attar }: { attar: Attar }) {
         onMouseEnter={() => prefetchRoute(`/attar/${attar.slug}`)}
         onFocus={() => prefetchRoute(`/attar/${attar.slug}`)}
         aria-label={`${attar.name} — view details`}
-        className="relative block overflow-hidden rounded-[4px] border border-line bg-white"
+        className="relative block overflow-hidden rounded-[4px] border border-line bg-white transition-colors duration-300 hover:border-forest/45"
       >
         <ProductImage
           image={attar.image}
           sizes="(min-width: 1280px) 23vw, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 45vw"
           className="aspect-square"
-          imgClassName="transition-transform duration-500 group-hover:scale-[1.025]"
+          imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
       </Link>
 
@@ -55,7 +55,7 @@ export function ProductCard({ attar }: { attar: Attar }) {
             to={`/attar/${attar.slug}`}
             onMouseEnter={() => prefetchRoute(`/attar/${attar.slug}`)}
             onFocus={() => prefetchRoute(`/attar/${attar.slug}`)}
-            className="hover:underline hover:underline-offset-4"
+            className="title-link"
           >
             {attar.name}
           </Link>
@@ -89,9 +89,9 @@ export function ProductCard({ attar }: { attar: Attar }) {
             onClick={handleAdd}
             aria-label={`Add ${attar.name} to cart`}
             title="Add to cart"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-line bg-white text-forest transition-colors hover:border-forest hover:bg-forest hover:text-paper sm:h-9 sm:w-9"
+            className="press-sm group/add flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-line bg-white text-forest hover:border-forest hover:bg-forest hover:text-paper sm:h-9 sm:w-9"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 transition-transform duration-300 group-hover/add:rotate-90" />
           </button>
         </div>
       </div>

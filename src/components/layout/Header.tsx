@@ -106,7 +106,7 @@ export function Header() {
               onFocus={() => prefetchRoute('/shop')}
               aria-label="Search attars"
               title="Search attars"
-              className="flex items-center gap-2 rounded-[2px] p-2.5 text-forest transition-colors hover:bg-paper-2"
+              className="press-sm flex items-center gap-2 rounded-[2px] p-2.5 text-forest hover:bg-paper-2"
             >
               <Search className="h-[18px] w-[18px]" aria-hidden="true" />
               <span className="hidden text-[12px] font-medium xl:inline">Search</span>
@@ -116,14 +116,15 @@ export function Header() {
               type="button"
               onClick={openCart}
               aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`}
-              className="flex items-center gap-2 rounded-[2px] p-2.5 text-forest transition-colors hover:bg-paper-2"
+              className="press-sm flex items-center gap-2 rounded-[2px] p-2.5 text-forest hover:bg-paper-2"
             >
               <span className="relative">
                 <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
                 {count > 0 && (
                   <span
+                    key={count}
                     aria-hidden="true"
-                    className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 text-[10px] font-bold leading-none text-forest-deep"
+                    className="animate-badge-pop absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 text-[10px] font-bold leading-none text-forest-deep"
                   >
                     {count}
                   </span>
@@ -138,7 +139,7 @@ export function Header() {
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
-              className="rounded-[2px] p-2.5 text-forest transition-colors hover:bg-paper-2 lg:hidden"
+              className="press-sm rounded-[2px] p-2.5 text-forest hover:bg-paper-2 lg:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>

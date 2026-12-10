@@ -102,6 +102,10 @@ stuck. Every success screen also offers a WhatsApp confirmation.
   animations. Faster movement throws gold dust and sparks, and clicks emit a small ripple. It
   hides itself in text fields so the native I-beam takes over.
 - Vercel config sets long-lived caching for hashed assets and a month for media.
+- Motion is compositor-only (opacity/transform) and reduced-motion safe: hero fade-ups run once on
+  load, scroll reveals share a single `IntersectionObserver` and only arm below the fold (so
+  filtered shop results never flicker), and the hero typewriter mutates one text node directly —
+  no per-keystroke React renders, paused while the tab is hidden.
 - `robots.txt`, `sitemap.xml`, per-page canonical/OG/Twitter tags and JSON-LD are included.
 
 ## Brand and legal

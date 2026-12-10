@@ -34,7 +34,7 @@ export default function Contact() {
 
       <section className="border-b border-line">
         <Container className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-          <div>
+          <div className="fade-up">
             <p className="eyebrow">Talk to us</p>
             <h1 className="mt-3 max-w-[15ch] text-[clamp(2.8rem,6.5vw,5rem)] leading-[0.95] text-forest">
               A real person is on the other side.
@@ -109,7 +109,7 @@ export default function Contact() {
             </div>
           </div>
 
-          <div className="space-y-4">
+          <div className="fade-up space-y-4" style={{ animationDelay: '140ms' }}>
             <div className="border border-line bg-forest-deep p-6 text-paper">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brass-soft">
                 Order in under a minute

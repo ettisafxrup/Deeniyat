@@ -32,7 +32,7 @@ export function ProductCard({ attar }: { attar: Attar }) {
   };
 
   return (
-    <article className="group flex min-w-0 flex-col">
+    <article className="group flex h-full min-w-0 flex-col">
       <Link
         to={`/attar/${attar.slug}`}
         aria-label={`${attar.name} — view details`}

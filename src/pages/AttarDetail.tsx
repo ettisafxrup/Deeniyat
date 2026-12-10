@@ -16,6 +16,7 @@ import { Container } from '../components/ui/Container';
 import { OptionGroup } from '../components/ui/OptionGroup';
 import { ProductImage } from '../components/ui/ProductImage';
 import { QuantityStepper } from '../components/ui/QuantityStepper';
+import { Reveal } from '../components/ui/Reveal';
 import { Seo } from '../components/ui/Seo';
 import { useToast } from '../components/ui/Toast';
 import {
@@ -140,7 +141,7 @@ export default function AttarDetail() {
         </nav>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-14">
-          <div className="lg:sticky lg:top-[92px]">
+          <Reveal className="lg:sticky lg:top-[92px]">
             <div className="relative overflow-hidden border border-line bg-white">
               <ProductImage
                 image={attar.image}
@@ -166,7 +167,7 @@ export default function AttarDetail() {
                 </div>
               ))}
             </div>
-          </div>
+          </Reveal>
 
           <div>
             <p className="eyebrow">
@@ -384,15 +385,19 @@ export default function AttarDetail() {
         </div>
 
         <section className="mt-16 border-t border-line pt-10">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] text-forest">You may also like</h2>
-            <Link to="/shop" className="link-arrow hidden sm:inline-flex">
-              All attars <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          <Reveal>
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] text-forest">You may also like</h2>
+              <Link to="/shop" className="link-arrow hidden sm:inline-flex">
+                All attars <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </Reveal>
           <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
-            {related.map((item) => (
-              <ProductCard key={item.slug} attar={item} />
+            {related.map((item, index) => (
+              <Reveal key={item.slug} className="h-full" delay={(index % 4) * 70}>
+                <ProductCard attar={item} />
+              </Reveal>
             ))}
           </div>
         </section>

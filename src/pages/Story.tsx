@@ -1,6 +1,7 @@
 import { ArrowRight, GraduationCap, Heart, ShieldCheck, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Container } from '../components/ui/Container';
+import { Reveal } from '../components/ui/Reveal';
 import { Seo } from '../components/ui/Seo';
 import { FOUNDERS, STORY } from '../data/site';
 
@@ -17,7 +18,7 @@ export default function Story() {
 
       <section className="border-b border-line">
         <Container className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
-          <div>
+          <div className="fade-up">
             <p className="eyebrow">{STORY.eyebrow}</p>
             <h1 className="mt-3 max-w-[16ch] text-[clamp(2.8rem,6.5vw,5.2rem)] leading-[0.95] text-forest">
               {STORY.title}
@@ -33,7 +34,7 @@ export default function Story() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-md">
+          <div className="fade-up relative mx-auto w-full max-w-md" style={{ animationDelay: '120ms' }}>
             <div className="border border-line bg-forest-deep p-8 text-center text-paper">
               <p className="eyebrow text-brass-soft">Since day one</p>
               <p className="mt-4 font-display text-[clamp(2rem,4vw,2.8rem)] leading-[1.05]">
@@ -58,22 +59,25 @@ export default function Story() {
 
       <Container className="py-12 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div>
+          <Reveal>
             <p className="eyebrow">Who we are</p>
             <h2 className="mt-3 text-[clamp(2rem,4vw,3rem)] leading-[1.02] text-forest">
               The same corridor. A new direction.
             </h2>
-          </div>
-          <div className="space-y-4 text-[15px] leading-relaxed text-ink-soft">
-            {STORY.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
+          </Reveal>
+          <Reveal delay={100}>
+            <div className="space-y-4 text-[15px] leading-relaxed text-ink-soft">
+              {STORY.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </Reveal>
         </div>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2">
-          {FOUNDERS.map((founder) => (
-            <article key={founder.name} className="border border-line bg-white">
+          {FOUNDERS.map((founder, index) => (
+            <Reveal key={founder.name} className="h-full" delay={index * 110}>
+              <article className="h-full border border-line bg-white">
               <img
                 src={founder.image.src}
                 srcSet={founder.image.srcSet}
@@ -97,27 +101,32 @@ export default function Story() {
                 </p>
                 <p className="mt-2 text-[13px] leading-relaxed text-ink-soft/80">{founder.bio}</p>
               </div>
-            </article>
+              </article>
+            </Reveal>
           ))}
         </div>
 
         <section className="mt-14 border-t border-line pt-10">
-          <p className="eyebrow">What we stand for</p>
+          <Reveal>
+            <p className="eyebrow">What we stand for</p>
+          </Reveal>
           <div className="mt-4 grid gap-5 sm:grid-cols-3">
             {STORY.values.map((value, index) => {
               const Icon = icons[index] ?? ShieldCheck;
               return (
-                <div key={value.title} className="border border-line bg-white p-5">
-                  <Icon className="h-5 w-5 text-brass-ink" />
-                  <h3 className="mt-3 text-[20px] leading-tight text-forest">{value.title}</h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{value.text}</p>
-                </div>
+                <Reveal key={value.title} delay={index * 90}>
+                  <div className="h-full border border-line bg-white p-5">
+                    <Icon className="h-5 w-5 text-brass-ink" />
+                    <h3 className="mt-3 text-[20px] leading-tight text-forest">{value.title}</h3>
+                    <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{value.text}</p>
+                  </div>
+                </Reveal>
               );
             })}
           </div>
         </section>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-5 border border-line bg-forest-deep p-6 text-paper sm:flex-row sm:items-center sm:p-8">
+        <Reveal className="mt-12 flex flex-col items-start justify-between gap-5 border border-line bg-forest-deep p-6 text-paper sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brass-soft">
               Try the collection
@@ -129,7 +138,7 @@ export default function Story() {
           <Link to="/shop" className="btn btn-paper shrink-0">
             Shop now <ArrowRight className="h-4 w-4" />
           </Link>
-        </div>
+        </Reveal>
       </Container>
     </>
   );

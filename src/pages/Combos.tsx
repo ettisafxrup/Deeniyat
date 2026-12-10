@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ComboCard } from '../components/combo/ComboCard';
 import { CustomComboBuilder } from '../components/combo/CustomComboBuilder';
 import { Container } from '../components/ui/Container';
+import { Reveal } from '../components/ui/Reveal';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Seo } from '../components/ui/Seo';
 import { CUSTOM_BASE_PRICE, CUSTOM_PREMIUM_PRICE, combos } from '../data/catalog';
@@ -43,7 +44,7 @@ export default function Combos() {
 
       <section className="border-b border-line bg-paper-2/40">
         <Container className="py-10 sm:py-14">
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+          <div className="fade-up grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
               <p className="eyebrow">Gift sets</p>
               <h1 className="mt-3 max-w-[18ch] text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.95] text-forest">
@@ -76,12 +77,15 @@ export default function Combos() {
 
       <Container className="py-12 sm:py-16">
         <div className="grid gap-8 lg:grid-cols-2">
-          {readyMade.map((combo) => (
-            <ComboCard key={combo.slug} combo={combo} />
+          {readyMade.map((combo, index) => (
+            <Reveal key={combo.slug} className="h-full" delay={index * 90}>
+              <ComboCard combo={combo} />
+            </Reveal>
           ))}
         </div>
 
-        <div className="mt-12 overflow-x-auto">
+        <Reveal className="mt-12">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
             <caption className="sr-only">Comparison of Deeniyat combo packages</caption>
             <thead>
@@ -113,29 +117,32 @@ export default function Combos() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </Reveal>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {[
             { icon: Gift, title: 'Gift-ready', text: 'Every set arrives in a box with a free tasbih.' },
             { icon: Sparkles, title: 'Real attar oil', text: 'Alcohol-free oils, not alcohol-based perfume.' },
             { icon: MessageCircle, title: 'Personal help', text: 'Not sure which set? Ask us on WhatsApp.' },
-          ].map(({ icon: Icon, title, text }) => (
-            <div key={title} className="flex items-start gap-3 border border-line bg-white p-4">
-              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brass-ink" />
-              <div>
-                <p className="text-[13px] font-semibold text-forest">{title}</p>
-                <p className="mt-1 text-[12px] leading-relaxed text-ink-soft/75">{text}</p>
+          ].map(({ icon: Icon, title, text }, index) => (
+            <Reveal key={title} delay={index * 80}>
+              <div className="flex h-full items-start gap-3 border border-line bg-white p-4">
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brass-ink" />
+                <div>
+                  <p className="text-[13px] font-semibold text-forest">{title}</p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-ink-soft/75">{text}</p>
+                </div>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
 
-        <div className="mt-14">
+        <Reveal className="mt-14">
           <CustomComboBuilder />
-        </div>
+        </Reveal>
 
-        <section className="mt-14 border border-line bg-white p-6 sm:p-8">
+        <Reveal className="mt-14 border border-line bg-white p-6 sm:p-8">
           <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
             <div>
               <SectionHeading
@@ -173,7 +180,7 @@ export default function Combos() {
               </Link>
             </div>
           </div>
-        </section>
+        </Reveal>
       </Container>
     </>
   );

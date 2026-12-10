@@ -3,6 +3,7 @@ import { useDeferredValue, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/product/ProductCard';
 import { Container } from '../components/ui/Container';
+import { Reveal } from '../components/ui/Reveal';
 import { Seo } from '../components/ui/Seo';
 import { FAMILIES, FAMILY_LABELS, attars } from '../data/catalog';
 import type { Family } from '../data/types';
@@ -68,8 +69,8 @@ export default function Shop() {
 
       <section className="border-b border-line bg-paper-2/40">
         <Container className="py-10 sm:py-14">
-          <p className="eyebrow">The collection</p>
-          <div className="mt-3 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <p className="eyebrow fade-up">The collection</p>
+          <div className="fade-up mt-3 flex flex-col justify-between gap-5 sm:flex-row sm:items-end" style={{ animationDelay: '70ms' }}>
             <div className="max-w-2xl">
               <h1 className="text-[clamp(2.15rem,4.2vw,3.5rem)] leading-[1.02] text-forest">
                 {activeFamilyLabel ? `${activeFamilyLabel} attars` : 'The complete collection.'}
@@ -175,12 +176,14 @@ export default function Shop() {
 
         {results.length > 0 ? (
           <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
-            {results.map((attar) => (
-              <ProductCard key={attar.slug} attar={attar} />
+            {results.map((attar, index) => (
+              <Reveal key={attar.slug} className="h-full" delay={(index % 4) * 60}>
+                <ProductCard attar={attar} />
+              </Reveal>
             ))}
           </div>
         ) : (
-          <div className="mt-10 border border-line bg-white px-6 py-16 text-center">
+          <Reveal className="mt-10 border border-line bg-white px-6 py-16 text-center">
             <Search className="mx-auto h-7 w-7 text-brass-ink" />
             <p className="mt-4 font-display text-[28px] text-forest">No attars match that search</p>
             <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-ink-soft">
@@ -194,10 +197,10 @@ export default function Shop() {
             >
               Show all attars
             </button>
-          </div>
+          </Reveal>
         )}
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-5 border border-line bg-forest-deep p-6 text-paper sm:flex-row sm:items-center sm:p-8">
+        <Reveal className="mt-14 flex flex-col items-start justify-between gap-5 border border-line bg-forest-deep p-6 text-paper sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brass-soft">
               Can’t decide?
@@ -213,7 +216,7 @@ export default function Shop() {
           <Link to="/combos" className="btn btn-paper shrink-0">
             Explore combos <ArrowRight className="h-4 w-4" />
           </Link>
-        </div>
+        </Reveal>
       </Container>
     </>
   );

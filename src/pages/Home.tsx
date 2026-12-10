@@ -10,6 +10,8 @@ import { CustomComboBuilder } from '../components/combo/CustomComboBuilder';
 import { HeroShowcase } from '../components/home/HeroShowcase';
 import { ProductCard } from '../components/product/ProductCard';
 import { ProductImage } from '../components/ui/ProductImage';
+import { Reveal } from '../components/ui/Reveal';
+import { Typewriter } from '../components/ui/Typewriter';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Seo } from '../components/ui/Seo';
 import { Accordion } from '../components/ui/Accordion';
@@ -26,6 +28,8 @@ import {
 } from '../data/catalog';
 import { formatBdt } from '../lib/format';
 import { whatsappContactLink } from '../features/order/message';
+
+const ATTAR_NAMES = attars.map((attar) => attar.name);
 
 const promises = [
   { icon: Droplets, title: 'Alcohol-free', text: 'Pure attar oils' },
@@ -71,15 +75,40 @@ export default function Home() {
       <section className="border-b border-line">
         <div className="container-page grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
           <div className="min-w-0">
-            <p className="eyebrow">Pure attar, pure intention</p>
-            <h1 className="mt-4 max-w-[13ch] text-[clamp(2.9rem,7vw,5.6rem)] leading-[0.95] text-forest">
+            <p className="eyebrow fade-up">Pure attar, pure intention</p>
+            <h1
+              className="fade-up mt-4 max-w-[13ch] text-[clamp(2.9rem,7vw,5.6rem)] leading-[0.95] text-forest"
+              style={{ animationDelay: '70ms' }}
+            >
               Alcohol-free attar, made for every day.
             </h1>
-            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base">
+            <p
+              className="fade-up mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base"
+              style={{ animationDelay: '140ms' }}
+            >
               Eleven attar oils in 3ml and 6ml. Roll-on or spray. Delivered across Bangladesh with
               cash on delivery, bKash or free campus pickup.
             </p>
-            <div className="mt-7 flex flex-wrap gap-2.5">
+            <p
+              className="fade-up mt-4 flex min-h-6 items-baseline text-[13px] text-ink-soft"
+              style={{ animationDelay: '200ms' }}
+            >
+              <span className="sr-only">
+                Exploring scents including {ATTAR_NAMES.join(', ')}.
+              </span>
+              <span aria-hidden="true" className="inline-flex items-baseline gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-olive">
+                  Exploring
+                </span>
+                <span className="text-[15px]">
+                  <Typewriter words={ATTAR_NAMES} />
+                </span>
+              </span>
+            </p>
+            <div
+              className="fade-up mt-6 flex flex-wrap gap-2.5"
+              style={{ animationDelay: '260ms' }}
+            >
               <Link to="/shop" className="btn btn-primary">
                 Shop the collection <ArrowRight className="h-4 w-4" />
               </Link>
@@ -87,7 +116,10 @@ export default function Home() {
                 Build a gift set
               </Link>
             </div>
-            <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-soft/70">
+            <p
+              className="fade-up mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-soft/70"
+              style={{ animationDelay: '320ms' }}
+            >
               <span>No account needed</span>
               <span aria-hidden="true">·</span>
               <span>We confirm on WhatsApp</span>
@@ -96,60 +128,70 @@ export default function Home() {
             </p>
           </div>
 
-          <HeroShowcase items={attars} />
+          <div className="fade-up min-w-0" style={{ animationDelay: '150ms' }}>
+            <HeroShowcase items={attars} />
+          </div>
         </div>
       </section>
 
       <section className="border-b border-line bg-paper-2/50">
         <div className="container-page grid grid-cols-2 gap-5 py-6 lg:grid-cols-4">
-          {promises.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-paper text-forest">
-                <Icon className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-[12px] font-semibold text-forest">{title}</p>
-                <p className="mt-0.5 text-[11px] text-ink-soft/70">{text}</p>
+          {promises.map(({ icon: Icon, title, text }, index) => (
+            <Reveal key={title} delay={index * 70}>
+              <div className="flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-paper text-forest">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[12px] font-semibold text-forest">{title}</p>
+                  <p className="mt-0.5 text-[11px] text-ink-soft/70">{text}</p>
+                </div>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       <section className="container-page py-14 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <SectionHeading
-            eyebrow="The collection"
-            title="Find your character."
-            intro="From clean aquatics to deep oud. Every attar comes in 3ml and 6ml, as a roll-on or a spray."
-          />
-          <Link to="/shop" className="link-arrow mb-1">
-            View all 11 attars <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-7 flex flex-wrap gap-2">
-          {FAMILIES.filter((family) => family.id !== 'all').map((family) => (
-            <Link
-              key={family.id}
-              to={`/shop?family=${family.id}`}
-              className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[12px] font-medium text-ink-soft transition-colors hover:border-forest hover:text-forest"
-            >
-              {family.label}
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <SectionHeading
+              eyebrow="The collection"
+              title="Find your character."
+              intro="From clean aquatics to deep oud. Every attar comes in 3ml and 6ml, as a roll-on or a spray."
+            />
+            <Link to="/shop" className="link-arrow mb-1">
+              View all 11 attars <ArrowRight className="h-4 w-4" />
             </Link>
-          ))}
-        </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={90}>
+          <div className="mt-7 flex flex-wrap gap-2">
+            {FAMILIES.filter((family) => family.id !== 'all').map((family) => (
+              <Link
+                key={family.id}
+                to={`/shop?family=${family.id}`}
+                className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[12px] font-medium text-ink-soft transition-colors hover:border-forest hover:text-forest"
+              >
+                {family.label}
+              </Link>
+            ))}
+          </div>
+        </Reveal>
 
         <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
-          {featured.map((attar) => (
-            <ProductCard key={attar.slug} attar={attar} />
+          {featured.map((attar, index) => (
+            <Reveal key={attar.slug} className="h-full" delay={(index % 4) * 70}>
+              <ProductCard attar={attar} />
+            </Reveal>
           ))}
         </div>
       </section>
 
       <section className="border-y border-line bg-white">
         <div className="container-page grid gap-8 py-14 sm:py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16">
-          <div className="relative order-2 lg:order-1">
+          <Reveal className="relative order-2 lg:order-1">
             {premiumCombo && (
               <ProductImage
                 image={premiumCombo.image}
@@ -160,8 +202,8 @@ export default function Home() {
             <div className="absolute -bottom-4 left-4 border border-line bg-paper px-3 py-2 text-[11px] text-forest sm:left-6">
               Free premium tasbih
             </div>
-          </div>
-          <div className="order-1 lg:order-2">
+          </Reveal>
+          <Reveal className="order-1 lg:order-2" delay={120}>
             <p className="eyebrow">Gift sets</p>
             <h2 className="mt-3 max-w-[14ch] text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1] text-forest">
               Five attars. One free tasbih.
@@ -189,30 +231,34 @@ export default function Home() {
                 Build your own
               </Link>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="container-page py-14 sm:py-20">
-        <SectionHeading
-          eyebrow="How it works"
-          title="Order in under a minute."
-          intro="No account. No password. No app. Just the details we need to deliver your attar."
-        />
+        <Reveal>
+          <SectionHeading
+            eyebrow="How it works"
+            title="Order in under a minute."
+            intro="No account. No password. No app. Just the details we need to deliver your attar."
+          />
+        </Reveal>
         <div className="mt-8 grid gap-6 sm:grid-cols-3">
-          {steps.map((step) => (
-            <div key={step.number} className="border-t border-line pt-4">
-              <p className="font-display text-[30px] leading-none text-brass-ink">{step.number}</p>
-              <h3 className="mt-3 text-[22px] leading-tight text-forest">{step.title}</h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{step.text}</p>
-            </div>
+          {steps.map((step, index) => (
+            <Reveal key={step.number} delay={index * 90}>
+              <div className="border-t border-line pt-4">
+                <p className="font-display text-[30px] leading-none text-brass-ink">{step.number}</p>
+                <h3 className="mt-3 text-[22px] leading-tight text-forest">{step.title}</h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{step.text}</p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       <section className="border-y border-line bg-white">
         <div className="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div>
+          <Reveal>
             <p className="eyebrow">Our story</p>
             <h2 className="mt-3 text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1] text-forest">
               From Notre Dame to Deeniyat.
@@ -221,10 +267,11 @@ export default function Home() {
             <Link to="/story" className="link-arrow mt-5">
               Read our story <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
+          </Reveal>
           <div className="grid gap-4 sm:grid-cols-2">
-            {FOUNDERS.map((founder) => (
-              <figure key={founder.name} className="border border-line bg-paper">
+            {FOUNDERS.map((founder, index) => (
+              <Reveal key={founder.name} delay={index * 110}>
+                <figure className="h-full border border-line bg-paper">
                 <img
                   src={founder.image.src}
                   srcSet={founder.image.srcSet}
@@ -242,7 +289,8 @@ export default function Home() {
                     {founder.role}
                   </p>
                 </figcaption>
-              </figure>
+                </figure>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -250,7 +298,7 @@ export default function Home() {
 
       <section className="container-page py-14 sm:py-20">
         <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-          <div>
+          <Reveal>
             <p className="eyebrow">Beyond the catalogue</p>
             <h2 className="mt-3 max-w-[15ch] text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1] text-forest">
               Looking for a 30ml bottle?
@@ -267,8 +315,8 @@ export default function Home() {
             >
               Ask on WhatsApp <ArrowRight className="h-4 w-4" />
             </a>
-          </div>
-          <div className="border border-line bg-white p-5 sm:p-7">
+          </Reveal>
+          <Reveal className="border border-line bg-white p-5 sm:p-7" delay={120}>
             <p className="eyebrow mb-3">Common questions</p>
             <Accordion
               items={FAQ.slice(0, 4).map((item, index) => ({
@@ -280,13 +328,13 @@ export default function Home() {
             <Link to="/faq" className="link-arrow mt-5">
               Read all questions <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      <div className="container-page pb-8">
+      <Reveal className="container-page pb-8">
         <CustomComboBuilder />
-      </div>
+      </Reveal>
     </>
   );
 }

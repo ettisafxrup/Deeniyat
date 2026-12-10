@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Container } from '../components/ui/Container';
+import { Reveal } from '../components/ui/Reveal';
 import { Seo } from '../components/ui/Seo';
 import { DELIVERY_OPTIONS } from '../data/catalog';
 import { POLICIES, SITE } from '../data/site';
@@ -36,11 +37,11 @@ export default function Delivery() {
 
       <section className="border-b border-line bg-paper-2/40">
         <Container className="py-10 sm:py-14">
-          <p className="eyebrow">Our commitment</p>
-          <h1 className="mt-3 max-w-[18ch] text-[clamp(2.6rem,6vw,4.5rem)] leading-[0.95] text-forest">
+          <p className="eyebrow fade-up">Our commitment</p>
+          <h1 className="fade-up mt-3 max-w-[18ch] text-[clamp(2.6rem,6vw,4.5rem)] leading-[0.95] text-forest" style={{ animationDelay: '70ms' }}>
             Delivered safely. On time.
           </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+          <p className="fade-up mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft" style={{ animationDelay: '140ms' }}>
             Clear charges, a real delivery window and a person on WhatsApp if anything goes wrong.
             Here is exactly what we promise.
           </p>
@@ -48,7 +49,7 @@ export default function Delivery() {
       </section>
 
       <Container className="py-12 sm:py-16">
-        <section>
+        <Reveal>
           <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] text-forest">Delivery charges</h2>
           <div className="mt-5 overflow-hidden border border-line bg-white">
             <table className="w-full border-collapse text-left text-[13px]">
@@ -88,15 +89,16 @@ export default function Delivery() {
             Delivery-time promises do not apply during natural disasters, strikes or other events
             outside our control. If we miss the window, the delivery charge is on us.
           </p>
-        </section>
+        </Reveal>
 
-        <section className="mt-12">
+        <Reveal className="mt-12">
           <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] text-forest">The fine print, in plain English</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {POLICIES.map((policy, index) => {
               const Icon = policyIcons[index] ?? ShieldCheck;
               return (
-                <article key={policy.title} className="border border-line bg-white p-5">
+                <Reveal key={policy.title} className="h-full" delay={(index % 2) * 90}>
+                  <article className="h-full border border-line bg-white p-5">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-paper-2 text-forest">
                     <Icon className="h-4 w-4" />
                   </span>
@@ -114,13 +116,14 @@ export default function Delivery() {
                       {policy.note}
                     </p>
                   )}
-                </article>
+                  </article>
+                </Reveal>
               );
             })}
           </div>
-        </section>
+        </Reveal>
 
-        <section className="mt-12 grid gap-6 lg:grid-cols-2">
+        <Reveal className="mt-12 grid gap-6 lg:grid-cols-2">
           <div className="border border-line bg-white p-6">
             <p className="eyebrow">bKash in four steps</p>
             <ol className="mt-4 space-y-3">
@@ -166,9 +169,9 @@ export default function Delivery() {
               </a>
             </div>
           </div>
-        </section>
+        </Reveal>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border border-line bg-white p-5 sm:flex-row sm:items-center">
+        <Reveal className="mt-12 flex flex-col items-start justify-between gap-4 border border-line bg-white p-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-paper-2 text-forest">
               <MapPin className="h-4 w-4" />
@@ -181,7 +184,7 @@ export default function Delivery() {
           <Link to="/shop" className="btn btn-primary shrink-0">
             Start an order
           </Link>
-        </div>
+        </Reveal>
       </Container>
     </>
   );

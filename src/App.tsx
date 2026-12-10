@@ -5,6 +5,7 @@ import { PerfumeCursor } from './components/cursor/PerfumeCursor';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { ScrollToTop } from './components/layout/ScrollToTop';
+import { SiteLoader } from './components/layout/SiteLoader';
 import { OrderPanel } from './components/order/OrderPanel';
 import { RouteFallback } from './components/ui/RouteFallback';
 import { ToastProvider } from './components/ui/Toast';
@@ -29,7 +30,8 @@ export default function App() {
     <ToastProvider>
       <CartProvider>
         <OrderProvider>
-          <ScrollToTop />
+          <SiteLoader />
+        <ScrollToTop />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:bg-forest focus:px-4 focus:py-3 focus:text-[13px] focus:font-semibold focus:text-paper"

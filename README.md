@@ -106,6 +106,12 @@ stuck. Every success screen also offers a WhatsApp confirmation.
   load, scroll reveals share a single `IntersectionObserver` and only arm below the fold (so
   filtered shop results never flicker), and the hero typewriter mutates one text node directly —
   no per-keystroke React renders, paused while the tab is hidden.
+- The loading screen is inline HTML/CSS in `index.html` (logo + wordmark paint before any JS,
+  reusing the preloaded logo mark) and fades out once the app mounts, capped at ~0.95s from
+  navigation start with a CSS failsafe if JS never runs. Real content renders underneath
+  immediately; the splash never delays it.
+- Nav links, the search shortcut, product cards and the hero stage prefetch their lazy route
+  chunk on hover/focus, so clicks land on an already-loaded page.
 - `robots.txt`, `sitemap.xml`, per-page canonical/OG/Twitter tags and JSON-LD are included.
 
 ## Brand and legal

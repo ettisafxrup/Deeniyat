@@ -3,6 +3,7 @@ import { ArrowRight, Search, X } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { SITE } from '../../data/site';
 import { whatsappContactLink } from '../../features/order/message';
+import { prefetchRoute } from '../../lib/prefetch';
 import { formatBdt } from '../../lib/format';
 import { Logo } from './Logo';
 
@@ -50,6 +51,8 @@ export function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange
                 <li key={link.to}>
                   <NavLink
                     to={link.to}
+                    onMouseEnter={() => prefetchRoute(link.to)}
+                    onFocus={() => prefetchRoute(link.to)}
                     onClick={() => onOpenChange(false)}
                     className={({ isActive }) =>
                       `flex items-center justify-between border-b border-line-soft py-4 text-[19px] transition-colors ${

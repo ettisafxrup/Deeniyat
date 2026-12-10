@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useCart } from '../../features/cart/CartContext';
 import { SITE } from '../../data/site';
 import { whatsappContactLink } from '../../features/order/message';
+import { prefetchRoute } from '../../lib/prefetch';
 import { cn } from '../../lib/cn';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
@@ -71,6 +72,8 @@ export function Header() {
                 <li key={link.to}>
                   <NavLink
                     to={link.to}
+                    onMouseEnter={() => prefetchRoute(link.to)}
+                    onFocus={() => prefetchRoute(link.to)}
                     className={({ isActive }) =>
                       cn(
                         'group relative flex h-full items-center text-[13px] font-medium transition-colors',
@@ -99,6 +102,8 @@ export function Header() {
           <div className="flex items-center gap-1">
             <Link
               to="/shop#search"
+              onMouseEnter={() => prefetchRoute('/shop')}
+              onFocus={() => prefetchRoute('/shop')}
               aria-label="Search attars"
               title="Search attars"
               className="flex items-center gap-2 rounded-[2px] p-2.5 text-forest transition-colors hover:bg-paper-2"

@@ -6,6 +6,7 @@ import { useCart } from '../../features/cart/CartContext';
 import { useOrder } from '../../features/order/OrderContext';
 import { useToast } from '../ui/Toast';
 import { formatBdt } from '../../lib/format';
+import { prefetchRoute } from '../../lib/prefetch';
 import { ProductImage } from '../ui/ProductImage';
 
 export function ProductCard({ attar }: { attar: Attar }) {
@@ -35,6 +36,8 @@ export function ProductCard({ attar }: { attar: Attar }) {
     <article className="group flex h-full min-w-0 flex-col">
       <Link
         to={`/attar/${attar.slug}`}
+        onMouseEnter={() => prefetchRoute(`/attar/${attar.slug}`)}
+        onFocus={() => prefetchRoute(`/attar/${attar.slug}`)}
         aria-label={`${attar.name} — view details`}
         className="relative block overflow-hidden rounded-[4px] border border-line bg-white"
       >
@@ -48,7 +51,12 @@ export function ProductCard({ attar }: { attar: Attar }) {
 
       <div className="flex flex-1 flex-col pt-3">
         <h3 className="text-[17px] leading-tight text-forest sm:text-[19px]">
-          <Link to={`/attar/${attar.slug}`} className="hover:underline hover:underline-offset-4">
+          <Link
+            to={`/attar/${attar.slug}`}
+            onMouseEnter={() => prefetchRoute(`/attar/${attar.slug}`)}
+            onFocus={() => prefetchRoute(`/attar/${attar.slug}`)}
+            className="hover:underline hover:underline-offset-4"
+          >
             {attar.name}
           </Link>
         </h3>

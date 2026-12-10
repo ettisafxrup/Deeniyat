@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import type { Attar } from '../../data/types';
 import { cn } from '../../lib/cn';
 import { formatBdt } from '../../lib/format';
+import { prefetchRoute } from '../../lib/prefetch';
 
 type HeroShowcaseProps = {
   items: Attar[];
@@ -88,6 +89,8 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
       <div className="group relative overflow-hidden border border-line bg-paper-2">
         <Link
           to={`/attar/${active.slug}`}
+          onMouseEnter={() => prefetchRoute(`/attar/${active.slug}`)}
+          onFocus={() => prefetchRoute(`/attar/${active.slug}`)}
           aria-label={`View ${active.name} attar`}
           className="relative block aspect-[4/5] touch-pan-y select-none focus-visible:outline-offset-[-3px]"
           draggable={false}

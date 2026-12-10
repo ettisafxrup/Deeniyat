@@ -118,7 +118,7 @@ export default function Shop() {
                 onClick={() => update('premium', premiumOnly ? null : '1')}
                 aria-pressed={premiumOnly}
                 className={cn(
-                  'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[12px] font-medium transition-colors',
+                  'press inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[12px] font-medium',
                   premiumOnly
                     ? 'border-forest bg-forest text-paper'
                     : 'border-line bg-white text-ink-soft hover:border-forest hover:text-forest',
@@ -153,7 +153,7 @@ export default function Shop() {
                 onClick={() => update('family', option.id === 'all' ? null : option.id)}
                 aria-pressed={family === option.id}
                 className={cn(
-                  'rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors',
+                  'press rounded-full border px-3.5 py-1.5 text-[12px] font-medium',
                   family === option.id
                     ? 'border-forest bg-forest text-paper'
                     : 'border-line bg-white text-ink-soft hover:border-forest hover:text-forest',

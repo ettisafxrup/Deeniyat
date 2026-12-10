@@ -244,11 +244,11 @@
       transform 0.18s cubic-bezier(0.22, 0.61, 0.36, 1);
   }
 
-  .press:active {
+  .press:active:not(:disabled) {
     transform: scale(0.97);
   }
 
-  .press-sm:active {
+  .press-sm:active:not(:disabled) {
     transform: scale(0.9);
   }
 
@@ -276,11 +276,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .btn:hover,
-    .btn:active,
-    .press:active,
-    .press-sm:active {
-      transform: none;
+    .btn:not(:disabled):hover,
+    .btn:active:not(:disabled),
+    .press:active:not(:disabled),
+    .press-sm:active:not(:disabled) {
+      transform: none !important;
     }
   }
 

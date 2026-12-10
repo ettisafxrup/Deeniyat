@@ -123,7 +123,7 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
               draggable={false}
               fetchPriority={index === 0 ? 'high' : 'auto'}
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             />
 
             <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3.5">
@@ -158,7 +158,7 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
           type="button"
           onClick={() => goTo(index - 1, -1)}
           aria-label="Previous attar"
-          className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-paper/30 bg-forest-deep/45 text-paper backdrop-blur-sm transition-opacity hover:bg-forest-deep/75 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          className="press-sm absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-paper/30 bg-forest-deep/45 text-paper backdrop-blur-sm hover:bg-forest-deep/75 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
@@ -166,7 +166,7 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
           type="button"
           onClick={() => goTo(index + 1, 1)}
           aria-label="Next attar"
-          className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-paper/30 bg-forest-deep/45 text-paper backdrop-blur-sm transition-opacity hover:bg-forest-deep/75 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          className="press-sm absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-paper/30 bg-forest-deep/45 text-paper backdrop-blur-sm hover:bg-forest-deep/75 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
         >
           <ArrowRight className="h-4 w-4" />
         </button>
@@ -191,7 +191,7 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
               aria-label={`Preview ${attar.name}`}
               aria-pressed={selected}
               className={cn(
-                'relative w-14 shrink-0 snap-start overflow-hidden border transition-[transform,border-color,opacity] duration-200',
+                'relative w-14 shrink-0 snap-start overflow-hidden border transition-[transform,scale,border-color,opacity] duration-200 active:scale-95',
                 selected
                   ? 'border-brass opacity-100'
                   : 'border-line opacity-70 hover:-translate-y-0.5 hover:border-forest/40 hover:opacity-100',

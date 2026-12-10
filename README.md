@@ -112,6 +112,9 @@ stuck. Every success screen also offers a WhatsApp confirmation.
   immediately; the splash never delays it.
 - Nav links, the search shortcut, product cards and the hero stage prefetch their lazy route
   chunk on hover/focus, so clicks land on an already-loaded page.
+- Hover/press effects (button lift + press scale, card image zoom, animated title underlines,
+  rotating quick-add icon, cart badge pop) animate only transform/opacity/colors — never layout
+  properties — and are disabled under `prefers-reduced-motion`.
 - `robots.txt`, `sitemap.xml`, per-page canonical/OG/Twitter tags and JSON-LD are included.
 
 ## Brand and legal

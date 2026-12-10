@@ -172,7 +172,7 @@ export default function Home() {
               <Link
                 key={family.id}
                 to={`/shop?family=${family.id}`}
-                className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[12px] font-medium text-ink-soft transition-colors hover:border-forest hover:text-forest"
+                className="press rounded-full border border-line bg-white px-3.5 py-1.5 text-[12px] font-medium text-ink-soft hover:border-forest hover:text-forest"
               >
                 {family.label}
               </Link>

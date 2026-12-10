@@ -148,6 +148,7 @@ export default function AttarDetail() {
                 priority
                 sizes="(min-width: 1024px) 52vw, 92vw"
                 className="aspect-square"
+                imgClassName="transition-transform duration-700 ease-out hover:scale-[1.02]"
               />
               {attar.isPremium && (
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[2px] bg-paper/95 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-brass-ink">
@@ -415,7 +416,7 @@ export default function AttarDetail() {
             type="button"
             onClick={handleAdd}
             aria-label={`Add ${attar.name} to cart`}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border border-line bg-white text-forest transition-colors hover:border-forest hover:bg-forest hover:text-paper"
+            className="press-sm flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border border-line bg-white text-forest hover:border-forest hover:bg-forest hover:text-paper"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>

@@ -76,8 +76,7 @@ export default function Shop() {
                 {activeFamilyLabel ? `${activeFamilyLabel} attars` : 'The complete collection.'}
               </h1>
               <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-                Every attar is alcohol-free and comes in 3ml and 6ml, as a classic roll-on or a
-                spray bottle.
+                All alcohol-free, in 3ml and 6ml — classic roll-on or spray, whichever you prefer.
               </p>
             </div>
             <p className="shrink-0 pb-1 text-[12px] text-ink-soft/70">
@@ -187,8 +186,8 @@ export default function Shop() {
             <Search className="mx-auto h-7 w-7 text-brass-ink" />
             <p className="mt-4 font-display text-[28px] text-forest">No attars match that search</p>
             <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-ink-soft">
-              Try a shorter word, another note, or browse the full collection. We can also suggest a
-              scent on WhatsApp.
+              Try a shorter word or a different note, or just browse the full collection. If you’d
+              like, we can also suggest a scent on WhatsApp.
             </p>
             <button
               type="button"
@@ -209,8 +208,8 @@ export default function Shop() {
               Five attars, one gift box.
             </h2>
             <p className="mt-2 max-w-md text-[13px] leading-relaxed text-paper/65">
-              Combo sets start at ৳300 and include a free tasbih. Or build your own set from any five
-              attars.
+              Combo sets start at ৳300 and come with a free tasbih. You can also build your own
+              from any five attars.
             </p>
           </div>
           <Link to="/combos" className="btn btn-paper shrink-0">

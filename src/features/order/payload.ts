@@ -66,6 +66,7 @@ export const buildOrder = (values: OrderFormValues, lines: CartLine[]): BuiltOrd
     DELIVERY_OPTIONS[0];
   const phone = normalizeBdPhone(values.phone);
   const whatsapp = normalizeBdPhone(values.whatsappSame ? values.phone : values.whatsapp ?? '');
+  const whatsappLink = whatsapp ? `https://wa.me/${whatsapp.intl}` : '';
   const bkashSender = values.bkashSender ? normalizeBdPhone(values.bkashSender) : null;
   const subtotal = getOrderSubtotal(lines);
   const total = subtotal + delivery.charge;
@@ -77,7 +78,7 @@ export const buildOrder = (values: OrderFormValues, lines: CartLine[]): BuiltOrd
     orderId,
     name: values.name.trim(),
     phone: phone?.local ?? values.phone.trim(),
-    whatsappNumber: whatsapp?.intl ?? '',
+    whatsappNumber: whatsappLink,
     address: values.address.trim(),
     deliveryName: `${delivery.label} (${delivery.labelBn})`,
     deliveryCharge: delivery.charge,

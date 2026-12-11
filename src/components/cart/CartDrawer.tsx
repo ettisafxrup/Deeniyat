@@ -40,7 +40,7 @@ export function CartDrawer() {
                 Your cart
               </Dialog.Title>
               <Dialog.Description className="mt-1 text-[12px] text-ink-soft">
-                {count === 0 ? 'Nothing here yet' : `${count} item${count === 1 ? '' : 's'}`}
+                {count === 0 ? 'No items yet' : `${count} item${count === 1 ? '' : 's'}`}
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -62,7 +62,7 @@ export function CartDrawer() {
                 </span>
                 <p className="mt-4 font-display text-[24px] text-forest">Your cart is empty</p>
                 <p className="mt-2 max-w-[260px] text-[13px] leading-relaxed text-ink-soft">
-                  Add an attar or a combo set, or use Buy now to order a single item directly.
+                  Pick an attar or a combo you like, or tap Buy now to order a single item straight away.
                 </p>
                 <button type="button" onClick={closeCart} className="btn btn-primary mt-5">
                   Continue shopping

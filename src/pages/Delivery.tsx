@@ -42,8 +42,8 @@ export default function Delivery() {
             Delivered safely. On time.
           </h1>
           <p className="fade-up mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft" style={{ animationDelay: '140ms' }}>
-            Clear charges, a real delivery window and a person on WhatsApp if anything goes wrong.
-            Here is exactly what we promise.
+            Clear charges, a real delivery window, and someone on WhatsApp if anything goes wrong.
+            Here’s what we promise.
           </p>
         </Container>
       </section>
@@ -92,7 +92,7 @@ export default function Delivery() {
         </Reveal>
 
         <Reveal className="mt-12">
-          <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] text-forest">The fine print, in plain English</h2>
+          <h2 className="text-[clamp(1.8rem,3.5vw,2.6rem)] text-forest">The details, in plain words</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {POLICIES.map((policy, index) => {
               const Icon = policyIcons[index] ?? ShieldCheck;
@@ -138,8 +138,8 @@ export default function Delivery() {
             </ol>
             <p className="mt-4 flex items-start gap-2 border-t border-line-soft pt-4 text-[11px] leading-relaxed text-ink-soft/65">
               <ClipboardCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass-ink" />
-              The website cannot verify payments automatically. Check the TrxID against your bKash
-              app before sending anything back.
+              We can’t verify payments automatically from the website. Please check the TrxID in
+              your bKash app before you hand anything over.
             </p>
           </div>
 

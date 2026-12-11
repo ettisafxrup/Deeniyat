@@ -51,8 +51,8 @@ export default function Combos() {
                 Five attars. One free tasbih.
               </h1>
               <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-                A complete fragrance wardrobe in one box. Choose a ready-made set, or pick the five
-                attars you want and we will pack them for you.
+                A small fragrance wardrobe in one box. Go with a ready-made set, or pick the five
+                attars you like and we&apos;ll pack them for you.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -122,9 +122,9 @@ export default function Combos() {
 
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {[
-            { icon: Gift, title: 'Gift-ready', text: 'Every set arrives in a box with a free tasbih.' },
-            { icon: Sparkles, title: 'Real attar oil', text: 'Alcohol-free oils, not alcohol-based perfume.' },
-            { icon: MessageCircle, title: 'Personal help', text: 'Not sure which set? Ask us on WhatsApp.' },
+            { icon: Gift, title: 'Gift-ready', text: 'Each set comes in a box with a free tasbih.' },
+            { icon: Sparkles, title: 'Real attar oil', text: 'Alcohol-free oils — not alcohol-based perfume.' },
+            { icon: MessageCircle, title: 'Personal help', text: 'Not sure which set to pick? Message us on WhatsApp.' },
           ].map(({ icon: Icon, title, text }, index) => (
             <Reveal key={title} delay={index * 80}>
               <div className="flex h-full items-start gap-3 border border-line bg-white p-4">
@@ -147,14 +147,14 @@ export default function Combos() {
             <div>
               <SectionHeading
                 eyebrow="How the custom set works"
-                title="Pick five. We pack the rest."
-                intro="Start from the Regular set and change any pick above. The price updates as you go: ৳330 for three or fewer premium picks, ৳350 for four or five."
+                title="Pick five. We’ll handle the rest."
+                intro="Start with the Regular set and swap any pick above. The price updates as you go: ৳330 if you choose three or fewer premium picks, ৳350 if you choose four or five."
               />
               <ul className="mt-4 space-y-2 text-[13px] text-ink-soft">
                 {[
                   'Premium attars are marked with a star in the picker.',
                   'Every set includes five 3ml roll-on bottles and a free tasbih.',
-                  'Need 6ml bottles or a spray? Message us and we will quote it.',
+                  'Want 6ml bottles or a spray? Message us and we’ll give you a price.',
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass-ink" /> {item}
@@ -165,7 +165,7 @@ export default function Combos() {
             <div className="border border-line bg-paper p-5 text-center">
               <p className="text-[11px] uppercase tracking-[0.16em] text-olive">Prefer to talk?</p>
               <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-                Tell us who the gift is for and we will suggest a set.
+                Tell us who the gift is for and we’ll help you pick a set.
               </p>
               <a
                 href={whatsappContactLink('আসসালামু আলাইকুম, আমি একটি কম্বো প্যাকেজ সম্পর্কে পরামর্শ চাই।')}

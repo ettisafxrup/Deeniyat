@@ -13,18 +13,18 @@ export default function Checkout() {
 
   return (
     <>
-      <Seo title="Checkout" description="Complete your Deeniyat order." path="/checkout" noIndex />
+      <Seo title="Checkout" description="Finish your Deeniyat order — no account needed." path="/checkout" noIndex />
 
       <Container className="py-8 sm:py-12">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
           <div>
             <p className="eyebrow">Checkout</p>
             <h1 className="mt-2 text-[clamp(2rem,4.5vw,3.2rem)] leading-none text-forest">
-              Complete your order.
+              Almost there.
             </h1>
             <p className="mt-2 text-[13px] text-ink-soft">
               {count === 0
-                ? 'Your cart is empty.'
+                ? 'Your cart is empty right now.'
                 : `${count} item${count === 1 ? '' : 's'} · ${formatBdt(subtotal)} before delivery`}
             </p>
           </div>

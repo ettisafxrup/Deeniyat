@@ -138,7 +138,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
         if (key && !nextErrors[key]) nextErrors[key] = issue.message;
       }
       setErrors(nextErrors);
-      setFormError('Please check the highlighted fields and try again.');
+      setFormError('A couple of details need a quick look. Please fix the highlighted fields.');
       const first = fieldOrder.find((key) => nextErrors[key]);
       if (first) {
         const element = formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`);
@@ -152,7 +152,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
     }
 
     if (lines.length === 0) {
-      setFormError('Your order is empty. Add an item before placing the order.');
+      setFormError('Your order is empty. Add an item first, then place the order.');
       return;
     }
 
@@ -173,7 +173,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
     } catch {
       setFallbackOrder(built.record);
       setFormError(
-        'We could not submit the order online. Check your connection and try again, or send the order on WhatsApp.',
+        "We couldn't place the order online. Check your connection and try again, or send it to us on WhatsApp — your order details are ready.",
       );
     } finally {
       setIsSubmitting(false);
@@ -189,9 +189,9 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
         )}
       >
         <ShoppingBag className="h-8 w-8 text-brass-ink" />
-        <p className="mt-4 font-display text-[28px] text-forest">Your order is empty</p>
+        <p className="mt-4 font-display text-[28px] text-forest">Nothing in your order yet</p>
         <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-ink-soft">
-          Add an attar or a combo set, then come back to checkout.
+          Pick an attar or a combo, then come back here to finish up.
         </p>
         <Link to="/shop" onClick={onDone} className="btn btn-primary mt-5">
           Shop the collection
@@ -457,7 +457,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                 rows={2}
                 value={values.note}
                 onChange={(event) => setValue('note', event.target.value)}
-                placeholder="Anything we should know?"
+                placeholder="Anything we should know? (e.g. a gate code or a preferred time)"
                 className="field resize-none"
               />
             </div>
@@ -513,8 +513,8 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
           {isBkash && (
             <div className="mt-4 space-y-4 rounded-[2px] border border-brass/40 bg-paper-2/60 p-4">
               <p className="text-[12px] leading-relaxed text-ink-soft">
-                Send <strong className="text-forest">{formatBdt(grandTotal)}</strong> to the bKash
-                number below, then enter the sender number and TrxID.
+                Send <strong className="text-forest">{formatBdt(grandTotal)}</strong> to this bKash
+                number, then enter the sender number and TrxID from the confirmation message.
               </p>
               <div className="flex items-center justify-between gap-3 rounded-[2px] border border-line bg-white px-3 py-2.5">
                 <div>
@@ -599,8 +599,8 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
 
         <p className="mt-6 flex items-start gap-2 text-[11px] leading-relaxed text-ink-soft/60">
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          No account needed. We only use these details to deliver your order and confirm it on
-          WhatsApp.
+          No account needed. We only use these details to deliver your order and confirm it with
+          you on WhatsApp.
         </p>
 
         {formError && (
@@ -656,7 +656,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
         <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">
           {isSubmitting ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" /> Placing order…
+              <Loader2 className="h-4 w-4 animate-spin" /> Placing your order…
             </>
           ) : (
             <>

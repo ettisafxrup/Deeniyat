@@ -39,9 +39,9 @@ const promises = [
 ];
 
 const steps = [
-  { number: '01', title: 'Choose a scent', text: 'Pick an attar or a gift set. Prices and sizes are on every card.' },
-  { number: '02', title: 'Fill the form', text: 'Name, phone and address. No account, password or app.' },
-  { number: '03', title: 'We confirm', text: 'Your order is saved and we confirm it on WhatsApp.' },
+  { number: '01', title: 'Pick a scent', text: 'Choose an attar or a gift set. Prices and sizes are right on each card.' },
+  { number: '02', title: 'Fill in the form', text: 'Just your name, phone and address — no account, password or app.' },
+  { number: '03', title: 'We confirm on WhatsApp', text: 'Your order goes through and we message you on WhatsApp to confirm.' },
 ];
 
 export default function Home() {
@@ -53,7 +53,7 @@ export default function Home() {
     <>
       <Seo
         title="Alcohol-free attar in Bangladesh"
-        description="Shop 11 alcohol-free attar oils in 3ml and 6ml. Roll-on or spray, cash on delivery or bKash, delivered across Bangladesh. Free pickup at BUET and KUET."
+        description="Shop 11 alcohol-free attar oils in 3ml and 6ml, roll-on or spray. Cash on delivery or bKash across Bangladesh, with free pickup at BUET and KUET."
         path="/"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -86,8 +86,8 @@ export default function Home() {
               className="fade-up mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base"
               style={{ animationDelay: '140ms' }}
             >
-              Eleven attar oils in 3ml and 6ml. Roll-on or spray. Delivered across Bangladesh with
-              cash on delivery, bKash or free campus pickup.
+              Eleven attar oils in 3ml and 6ml, roll-on or spray. We deliver across Bangladesh —
+              cash on delivery, bKash, or free pickup at BUET and KUET.
             </p>
             <p
               className="fade-up mt-4 flex min-h-6 items-baseline text-[13px] text-ink-soft"

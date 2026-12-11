@@ -20,7 +20,7 @@ export function OrderPanel() {
       ? getLineSubtitle(singleLine)
       : cartLines.length > 0
         ? `${cartLines.length} item${cartLines.length === 1 ? '' : 's'} · ${formatBdt(getOrderSubtotal(cartLines))}`
-        : 'Complete your order';
+        : 'Just a few details and you\'re done.';
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={(open) => !open && close()}>

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { CartDrawer } from './components/cart/CartDrawer';
+import { AmbientBackground } from './components/ui/AmbientBackground';
 import { PerfumeCursor } from './components/cursor/PerfumeCursor';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
@@ -39,7 +40,8 @@ export default function App() {
             Skip to content
           </a>
 
-          <div className="flex min-h-screen flex-col">
+          <AmbientBackground />
+          <div className="relative z-[1] flex min-h-screen flex-col">
             <Header />
             <main id="main" className="flex-1">
               <Suspense fallback={<RouteFallback />}>

@@ -363,6 +363,11 @@
       display: none;
       animation: none;
     }
+
+    .ambient-bg__drift,
+    .ambient-bg__glow {
+      animation: none !important;
+    }
   }
 
   .arch {
@@ -375,6 +380,24 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  @keyframes ambient-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-72px, -72px, 0);
+    }
+  }
+
+  @keyframes ambient-float {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(28px, -18px, 0);
+    }
   }
 
   .grain {
@@ -397,6 +420,70 @@
     display: none;
     pointer-events: none;
     contain: strict;
+  }
+
+  /* Ambient site background: fine editorial grid + soft glows, drifting via
+     transform only (compositor). Fixed and pointer-events:none so it never
+     affects layout or hit-testing. */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--color-paper);
+  }
+
+  .ambient-bg__drift {
+    position: absolute;
+    inset: -120px;
+    animation: ambient-drift 48s linear infinite;
+    will-change: transform;
+  }
+
+  .ambient-bg__grid {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ambient-bg__grid--fine {
+    opacity: 0.34;
+    background-image:
+      linear-gradient(to right, rgba(169, 129, 69, 0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(169, 129, 69, 0.12) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .ambient-bg__grid--major {
+    opacity: 0.22;
+    background-image:
+      linear-gradient(to right, rgba(18, 51, 38, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(18, 51, 38, 0.07) 1px, transparent 1px);
+    background-size: 216px 216px;
+  }
+
+  .ambient-bg__glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(1px);
+  }
+
+  .ambient-bg__glow--a {
+    top: 8%;
+    right: -6%;
+    width: min(42vw, 560px);
+    height: min(42vw, 560px);
+    background: radial-gradient(circle at 35% 35%, rgba(216, 189, 132, 0.28), rgba(216, 189, 132, 0) 68%);
+    animation: ambient-float 22s ease-in-out infinite alternate;
+  }
+
+  .ambient-bg__glow--b {
+    bottom: 10%;
+    left: -8%;
+    width: min(38vw, 480px);
+    height: min(38vw, 480px);
+    background: radial-gradient(circle at 60% 45%, rgba(18, 51, 38, 0.07), rgba(18, 51, 38, 0) 70%);
+    animation: ambient-float 28s ease-in-out infinite alternate-reverse;
   }
 
   .perfume-moon {

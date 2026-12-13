@@ -61,7 +61,7 @@ export default function Home() {
           '@type': 'Organization',
           name: SITE.name,
           url: SITE.url,
-          logo: `${SITE.url}/media/brand/logo-mark-512.png`,
+          logo: `${SITE.url}/favicon-512x512.png`,
           sameAs: [SITE.facebook, SITE.instagram],
           contactPoint: {
             '@type': 'ContactPoint',

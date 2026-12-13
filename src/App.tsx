@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { CartDrawer } from './components/cart/CartDrawer';
+import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { AmbientBackground } from './components/ui/AmbientBackground';
 import { PerfumeCursor } from './components/cursor/PerfumeCursor';
 import { Footer } from './components/layout/Footer';
@@ -27,6 +28,8 @@ const Privacy = lazy(() => import('./pages/Privacy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
+  const { pathname } = useLocation();
+
   return (
     <ToastProvider>
       <CartProvider>
@@ -44,6 +47,7 @@ export default function App() {
           <div className="relative z-[1] flex min-h-screen flex-col">
             <Header />
             <main id="main" className="flex-1">
+              <ErrorBoundary resetKey={pathname}>
               <Suspense fallback={<RouteFallback />}>
                 <Routes>
                   <Route path="/" element={<Home />} />
@@ -66,6 +70,7 @@ export default function App() {
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              </ErrorBoundary>
             </main>
             <Footer />
           </div>

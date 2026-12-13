@@ -1,4 +1,3 @@
-import { AtAGlance } from '../components/home/AtAGlance';
 import { ArrowRight, Check, Gift, MessageCircle, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ComboCard } from '../components/combo/ComboCard';
@@ -78,7 +77,6 @@ export default function Combos() {
         </Container>
       </section>
 
-      <AtAGlance show="combos" title="All combo packs at a glance" />
 
       <Container className="py-8 sm:py-12">
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">

@@ -31,6 +31,12 @@ export function Header() {
 
   return (
     <>
+      <div className="border-b border-paper/10 bg-forest-deep py-1 text-center">
+        <p lang="ar" dir="rtl" className="font-arabic text-[15px] leading-6 text-brass-soft sm:text-[16px]">
+          بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+        </p>
+        <span className="sr-only">In the name of Allah, the Most Gracious, the Most Merciful</span>
+      </div>
       <div className="bg-forest text-paper">
         <div className="container-page flex min-h-9 items-center justify-between gap-4 py-1.5 text-[11px] tracking-wide">
           <p className="truncate">{SITE.campuses}</p>

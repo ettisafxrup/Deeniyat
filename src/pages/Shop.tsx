@@ -1,4 +1,3 @@
-import { AtAGlance } from '../components/home/AtAGlance';
 import { ArrowRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -88,7 +87,6 @@ export default function Shop() {
         </Container>
       </section>
 
-      <AtAGlance show="attars" title="All attars at a glance" />
 
       <Container className="py-8 sm:py-10">
         <div id="search" className="scroll-mt-28">

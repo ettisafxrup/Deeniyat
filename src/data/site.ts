@@ -109,7 +109,7 @@ export const FAQ = [
   {
     question: 'How much is delivery?',
     answer:
-      '৳60 inside Dhaka and ৳120 outside Dhaka. Pickup at BUET or KUET is free. We aim to deliver within 3 days inside Dhaka and within 5 days outside Dhaka.',
+      '৳60 inside Dhaka and ৳120 outside Dhaka. Pickup at BUET or KUET is free. We aim to deliver within 3 days inside Dhaka and within 5 days outside Dhaka; if we are late, the delivery charge is on us (not applicable during natural or human-made catastrophes).',
   },
   {
     question: 'How do I pay?',
@@ -129,7 +129,7 @@ export const FAQ = [
   {
     question: 'What if my parcel arrives damaged?',
     answer:
-      'Message us with a photo as soon as you receive it. We will replace the damaged item and cover the delivery charge for the replacement.',
+      'Message us with a photo as soon as you receive it. We will send you a fresh one in exchange for the damaged item, and the delivery charge for the exchange is on us.',
   },
   {
     question: 'Can I return an order?',
@@ -148,16 +148,16 @@ export const POLICIES = [
     title: 'Delivery promise',
     points: [
       'We aim to deliver within 3 days inside Dhaka and within 5 days outside Dhaka.',
-      'If we miss that window, the delivery charge is complimentary from us.',
+      'If we miss that window, the delivery charge is complimentary from us (not applicable during natural or human-made catastrophes).',
       'Campus pickup at BUET and KUET is free.',
     ],
-    note: 'Delivery-time promises do not apply during natural disasters, strikes or other events outside our control.',
+    note: 'The 3-day and 5-day promise does not apply during natural or human-made catastrophes, such as floods, cyclones, strikes or road blockades.',
   },
   {
     title: 'Damaged parcel',
     points: [
-      'If your parcel arrives damaged, send us a photo and we will replace the item.',
-      'The delivery charge for the replacement is on us.',
+      'If your parcel arrives damaged, send us a photo and we will send you a fresh one in exchange for the damaged item.',
+      'The delivery charge for the exchange is on us.',
     ],
   },
   {

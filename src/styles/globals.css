@@ -198,6 +198,8 @@
 
   [lang="bn"] {
     font-family: var(--font-bengali);
+    /* Bangla glyphs look smaller than Latin at the same size */
+    font-size: 1.08em;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -334,7 +336,7 @@
   }
 
   .field-error {
-    @apply mt-1 block text-[12px] font-medium text-danger;
+    @apply mt-1 block text-[13px] font-medium leading-snug text-danger;
   }
 
   .field:hover {

@@ -26,8 +26,10 @@ import {
   FAMILIES,
   attars,
   combos,
+  getCustomPrice,
 } from '../data/catalog';
 import { formatBdt } from '../lib/format';
+import { prefetchRoute } from '../lib/prefetch';
 import { whatsappContactLink } from '../features/order/message';
 
 const ATTAR_NAMES = attars.map((attar) => attar.name);
@@ -47,8 +49,6 @@ const steps = [
 
 export default function Home() {
   const featured = attars.slice(0, 8);
-  const featuredCombos = combos.filter((combo) => !combo.isCustom);
-  const premiumCombo = featuredCombos.find((combo) => combo.slug === 'premium');
 
   return (
     <>
@@ -156,40 +156,19 @@ export default function Home() {
       </section>
 
       <section className="border-y border-line bg-white">
-        <div className="container-page grid gap-8 py-14 sm:py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16">
-          <Reveal className="relative order-2 lg:order-1">
-            {premiumCombo && (
-              <ProductImage
-                image={premiumCombo.image}
-                sizes="(min-width: 1024px) 50vw, 90vw"
-                className="aspect-[16/10] border border-line"
-              />
-            )}
-            <div className="absolute -bottom-4 left-4 border border-line bg-paper px-3 py-2 text-[11px] text-forest sm:left-6">
-              Free premium tasbih
+        <div className="container-page py-14 sm:py-20">
+          <Reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+            <div>
+              <p className="eyebrow">Explore combo packs</p>
+              <h2 className="mt-3 max-w-[16ch] text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1] text-forest">
+                Five attars. One free tasbih.
+              </h2>
+              <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-soft">
+                Ready-made sets start at {formatBdt(300)}. Choose the Regular, Premium or Elite box, or
+                build a custom set with any five attars.
+              </p>
             </div>
-          </Reveal>
-          <Reveal className="order-1 lg:order-2" delay={120}>
-            <p className="eyebrow">Explore combo packs</p>
-            <h2 className="mt-3 max-w-[14ch] text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1] text-forest">
-              Five attars. One free tasbih.
-            </h2>
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-soft">
-              Ready-made sets start at {formatBdt(300)}. Choose the Regular, Premium or Elite box, or
-              build a custom set with any five attars.
-            </p>
-            <div className="mt-5 grid max-w-xl grid-cols-3 gap-3">
-              {featuredCombos.map((combo) => (
-                <div key={combo.slug} className="rounded-[2px] border border-line bg-paper px-4 py-3">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-olive">{combo.name}</p>
-                  <p className="mt-1 font-display text-[26px] leading-none text-forest">
-                    {formatBdt(combo.price)}
-                  </p>
-                  <p className="mt-1 text-[11px] text-ink-soft/70">{combo.gift}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2.5">
               <Link to="/combos" className="btn btn-primary">
                 Explore combos <ArrowRight className="h-4 w-4" />
               </Link>
@@ -198,6 +177,41 @@ export default function Home() {
               </Link>
             </div>
           </Reveal>
+
+          <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 lg:grid-cols-4">
+            {combos.map((combo, index) => (
+              <Reveal key={combo.slug} delay={index * 80}>
+                <Link
+                  to={`/combos#${combo.slug}`}
+                  onMouseEnter={() => prefetchRoute('/combos')}
+                  className="group block"
+                >
+                  <ProductImage
+                    image={combo.image}
+                    sizes="(min-width: 1024px) 23vw, 46vw"
+                    className="aspect-[4/3] rounded-[6px] border border-line transition-colors duration-300 group-hover:border-forest/50"
+                    imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="mt-3 flex items-baseline justify-between gap-2">
+                    <h3 className="font-display text-[17px] leading-tight text-forest sm:text-[22px]">
+                      {combo.name}
+                    </h3>
+                    <p className="shrink-0 whitespace-nowrap font-display text-[17px] leading-none text-forest sm:text-[22px]">
+                      {combo.isCustom && (
+                        <span className="mr-1 font-sans text-[9px] uppercase tracking-[0.1em] text-olive">
+                          from
+                        </span>
+                      )}
+                      {formatBdt(combo.isCustom ? getCustomPrice([]) : combo.price)}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-[11px] text-ink-soft/75 sm:text-[12px]">
+                    {combo.isCustom ? 'Any 5 attars' : '5 attars'} · {combo.gift.toLowerCase()}
+                  </p>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 

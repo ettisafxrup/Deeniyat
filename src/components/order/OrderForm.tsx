@@ -96,6 +96,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
   const isBkash = values.paymentMethod === 'bkash';
 
   const deliveryLabel = isPickup ? 'Hall or department at the campus' : 'Full delivery address';
+  const deliveryLabelBn = isPickup ? 'হল বা ডিপার্টমেন্ট' : 'পূর্ণ ঠিকানা';
 
   const setValue = <K extends keyof OrderFormValues>(key: K, value: OrderFormValues[K]) => {
     setValues((current) => ({ ...current, [key]: value }));
@@ -173,7 +174,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
     } catch {
       setFallbackOrder(built.record);
       setFormError(
-        "We couldn't place the order online. Check your connection and try again, or send it to us on WhatsApp — your order details are ready.",
+        "অনলাইনে অর্ডার দেওয়া যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন, অথবা নিচের বাটনে হোয়াটসঅ্যাপে অর্ডারটি পাঠিয়ে দিন। (We couldn't place the order online. Try again, or send it to us on WhatsApp — your order details are ready.)",
       );
     } finally {
       setIsSubmitting(false);
@@ -283,7 +284,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
           </h3>
 
           <fieldset>
-            <legend className="field-label">Where should we send it?</legend>
+            <legend className="field-label">Where should we send it?<span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">কোথায় পাঠাব?</span></legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {DELIVERY_OPTIONS.map((option) => {
                 const selected = values.deliveryArea === option.id;
@@ -336,7 +337,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
           <div className="mt-4 space-y-4">
             <div>
               <label htmlFor={`${uid}-name`} className="field-label">
-                Full name
+                Full name<span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">পূর্ণ নাম</span>
               </label>
               <input
                 id={`${uid}-name`}
@@ -359,7 +360,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
 
             <div>
               <label htmlFor={`${uid}-phone`} className="field-label">
-                Mobile number
+                Mobile number<span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">মোবাইল নম্বর</span>
               </label>
               <input
                 id={`${uid}-phone`}
@@ -380,7 +381,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                 </p>
               ) : (
                 <span id={`${uid}-phone-hint`} className="field-hint">
-                  We use this number to confirm the order.
+                  We use this number to confirm the order. <span lang="bn">এই নম্বরে অর্ডার কনফার্ম করা হবে।</span>
                 </span>
               )}
             </div>
@@ -393,13 +394,13 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                 onChange={(event) => setValue('whatsappSame', event.target.checked)}
                 className="h-4 w-4 accent-forest"
               />
-              This number is also on WhatsApp
+              This number is also on WhatsApp<span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">এই নম্বরে হোয়াটসঅ্যাপ আছে</span>
             </label>
 
             {!values.whatsappSame && (
               <div>
                 <label htmlFor={`${uid}-whatsapp`} className="field-label">
-                  WhatsApp number
+                  WhatsApp number<span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">হোয়াটসঅ্যাপ নম্বর</span>
                 </label>
                 <input
                   id={`${uid}-whatsapp`}
@@ -424,6 +425,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
             <div>
               <label htmlFor={`${uid}-address`} className="field-label">
                 {deliveryLabel}
+                <span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">{deliveryLabelBn}</span>
               </label>
               <textarea
                 id={`${uid}-address`}
@@ -434,7 +436,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                 placeholder={
                   isPickup
                     ? 'Example: Ahsanullah Hall, room 210 / Department of EEE'
-                    : 'House, road, area and thana'
+                    : 'House, road, area and thana / বাসা, রোড, এলাকা ও থানা'
                 }
                 aria-invalid={Boolean(errors.address)}
                 aria-describedby={errors.address ? `${uid}-address-error` : undefined}
@@ -449,7 +451,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
 
             <div>
               <label htmlFor={`${uid}-note`} className="field-label">
-                Order note <span className="font-normal text-ink-soft/60">(optional)</span>
+                Order note <span className="font-normal text-ink-soft/60">(optional)</span><span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">নোট (ঐচ্ছিক)</span>
               </label>
               <textarea
                 id={`${uid}-note`}
@@ -516,6 +518,10 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                 Send <strong className="text-forest">{formatBdt(grandTotal)}</strong> to this bKash
                 number, then enter the sender number and TrxID from the confirmation message.
               </p>
+              <p lang="bn" className="-mt-2 text-[12px] leading-relaxed text-ink-soft">
+                নিচের বিকাশ নম্বরে <strong className="text-forest">{formatBdt(grandTotal)}</strong> পাঠান,
+                তারপর যে নম্বর থেকে পাঠিয়েছেন সেটি আর TrxID নিচে লিখুন।
+              </p>
               <div className="flex items-center justify-between gap-3 rounded-[2px] border border-line bg-white px-3 py-2.5">
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.14em] text-olive">bKash number</p>
@@ -536,7 +542,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor={`${uid}-bkash-sender`} className="field-label">
-                    Sender number
+                    Sender number<span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">যে নম্বর থেকে পাঠিয়েছেন</span>
                   </label>
                   <input
                     id={`${uid}-bkash-sender`}
@@ -558,7 +564,7 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                 </div>
                 <div>
                   <label htmlFor={`${uid}-trx`} className="field-label">
-                    TrxID
+                    TrxID<span lang="bn" className="ml-1.5 font-normal text-ink-soft/65">ট্রানজেকশন আইডি</span>
                   </label>
                   <input
                     id={`${uid}-trx`}

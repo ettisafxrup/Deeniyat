@@ -1,3 +1,4 @@
+import { AtAGlance } from '../components/home/AtAGlance';
 import { ArrowRight, Check, Gift, MessageCircle, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ComboCard } from '../components/combo/ComboCard';
@@ -6,15 +7,16 @@ import { Container } from '../components/ui/Container';
 import { Reveal } from '../components/ui/Reveal';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Seo } from '../components/ui/Seo';
-import { CUSTOM_BASE_PRICE, CUSTOM_PREMIUM_PRICE, combos } from '../data/catalog';
+import { CUSTOM_BASE_PRICE, ELITE_MIN_PICKS, ELITE_PRICE, combos } from '../data/catalog';
+import { SITE } from '../data/site';
 import { whatsappContactLink } from '../features/order/message';
 import { formatBdt } from '../lib/format';
 
 const comparisons = [
-  { label: 'Price', regular: '৳300', premium: '৳350', custom: `৳${CUSTOM_BASE_PRICE}–${CUSTOM_PREMIUM_PRICE}` },
-  { label: 'Attars inside', regular: '5', premium: '5', custom: '5 — your choice' },
-  { label: 'Tasbih', regular: 'Included', premium: 'Premium tasbih', custom: 'Included' },
-  { label: 'Best for', regular: 'First-time gifts', premium: 'A richer gift', custom: 'A personal gift' },
+  { label: 'Price', regular: '৳300', premium: '৳350', elite: `৳${ELITE_PRICE}`, custom: `৳${CUSTOM_BASE_PRICE}–${ELITE_PRICE}` },
+  { label: 'Attars inside', regular: '5', premium: '5', elite: '5 Elite', custom: '5 — your choice' },
+  { label: 'Tasbih', regular: 'Included', premium: 'Premium tasbih', elite: 'Premium tasbih', custom: 'Included (premium for Elite sets)' },
+  { label: 'Best for', regular: 'First-time gifts', premium: 'A richer gift', elite: 'Designer-style scents', custom: 'A personal gift' },
 ];
 
 export default function Combos() {
@@ -24,14 +26,14 @@ export default function Combos() {
     <>
       <Seo
         title="Attar combo packages"
-        description="Deeniyat gift sets: five attars with a free tasbih from ৳300. Choose Regular, Premium, or build a custom set from any five attars."
+        description="Deeniyat gift sets: five attars with a free tasbih from ৳300. Choose Regular, Premium, Elite, or build a custom set from any five attars."
         path="/combos"
         jsonLd={readyMade.map((combo) => ({
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: combo.name,
           description: combo.description,
-          image: `https://deeniyat-wine.vercel.app${combo.image.src}`,
+          image: `${SITE.url}${combo.image.src}`,
           brand: { '@type': 'Brand', name: 'Deeniyat' },
           offers: {
             '@type': 'Offer',
@@ -43,19 +45,20 @@ export default function Combos() {
       />
 
       <section className="border-b border-line bg-paper-2/40">
-        <Container className="py-10 sm:py-14">
-          <div className="fade-up grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+        <Container className="py-6 sm:py-10">
+          <div className="fade-up grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
-              <p className="eyebrow">Gift sets</p>
-              <h1 className="mt-3 max-w-[18ch] text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.95] text-forest">
+              <p className="eyebrow">Explore combo packs</p>
+              <h1 className="mt-2 max-w-[18ch] text-[clamp(2.1rem,5vw,3.8rem)] leading-[0.95] text-forest">
                 Five attars. One free tasbih.
               </h1>
-              <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-soft">
                 A small fragrance wardrobe in one box. Go with a ready-made set, or pick the five
                 attars you like and we&apos;ll pack them for you.
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            {/* Hidden on phones so the packages appear right away */}
+            <div className="hidden grid-cols-2 gap-3 sm:grid">
               <div className="border border-line bg-white px-4 py-3">
                 <p className="text-[10px] uppercase tracking-[0.14em] text-olive">Sets from</p>
                 <p className="mt-1 font-display text-[32px] leading-none text-forest">
@@ -68,15 +71,17 @@ export default function Combos() {
                 <p className="mt-1 font-display text-[32px] leading-none text-forest">
                   {formatBdt(60)}
                 </p>
-                <p className="mt-1 text-[11px] text-ink-soft/70">Inside Dhaka · free pickup</p>
+                <p className="mt-1 text-[11px] text-ink-soft/70">Inside Dhaka. Free pickup at BUET &amp; KUET</p>
               </div>
             </div>
           </div>
         </Container>
       </section>
 
-      <Container className="py-12 sm:py-16">
-        <div className="grid gap-8 lg:grid-cols-2">
+      <AtAGlance show="combos" title="All combo packs at a glance" />
+
+      <Container className="py-8 sm:py-12">
+        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {readyMade.map((combo, index) => (
             <Reveal key={combo.slug} className="h-full" delay={index * 90}>
               <ComboCard combo={combo} />
@@ -100,6 +105,9 @@ export default function Combos() {
                   Premium
                 </th>
                 <th scope="col" className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em]">
+                  Elite
+                </th>
+                <th scope="col" className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em]">
                   Custom
                 </th>
               </tr>
@@ -112,6 +120,7 @@ export default function Combos() {
                   </th>
                   <td className="px-4 py-3 text-ink">{row.regular}</td>
                   <td className="px-4 py-3 text-ink">{row.premium}</td>
+                  <td className="px-4 py-3 text-ink">{row.elite}</td>
                   <td className="px-4 py-3 text-ink">{row.custom}</td>
                 </tr>
               ))}
@@ -148,11 +157,11 @@ export default function Combos() {
               <SectionHeading
                 eyebrow="How the custom set works"
                 title="Pick five. We’ll handle the rest."
-                intro="Start with the Regular set and swap any pick above. The price updates as you go: ৳330 if you choose three or fewer premium picks, ৳350 if you choose four or five."
+                intro={`Start with the Regular set and swap any pick above. The price updates as you go: ৳330 if you choose three or fewer premium picks, ৳350 if you choose four or five, and ৳${ELITE_PRICE} — the Elite Package price — if ${ELITE_MIN_PICKS} or more of your picks are Elite.`}
               />
               <ul className="mt-4 space-y-2 text-[13px] text-ink-soft">
                 {[
-                  'Premium attars are marked with a star in the picker.',
+                  'Premium attars are marked with a star (★) and Elite attars with a diamond (♦) in the picker.',
                   'Every set includes five 3ml roll-on bottles and a free tasbih.',
                   'Want 6ml bottles or a spray? Message us and we’ll give you a price.',
                 ].map((item) => (

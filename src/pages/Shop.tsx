@@ -1,3 +1,4 @@
+import { AtAGlance } from '../components/home/AtAGlance';
 import { ArrowRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -6,6 +7,7 @@ import { Container } from '../components/ui/Container';
 import { Reveal } from '../components/ui/Reveal';
 import { Seo } from '../components/ui/Seo';
 import { FAMILIES, FAMILY_LABELS, attars } from '../data/catalog';
+import { SITE } from '../data/site';
 import type { Family } from '../data/types';
 import { filterAttars, type SortOption } from '../features/search/filters';
 import { cn } from '../lib/cn';
@@ -51,7 +53,7 @@ export default function Shop() {
     <>
       <Seo
         title="Shop alcohol-free attars"
-        description="Browse all 11 Deeniyat attars — fresh, woody, sweet, floral and traditional. 3ml and 6ml, roll-on or spray, delivered across Bangladesh."
+        description={`Browse all ${attars.length} Deeniyat attars — fresh, woody, sweet, floral and traditional. 3ml and 6ml, roll-on or spray, delivered across Bangladesh.`}
         path="/shop"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -61,7 +63,7 @@ export default function Shop() {
           itemListElement: attars.map((attar, index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            url: `https://deeniyat-wine.vercel.app/attar/${attar.slug}`,
+            url: `${SITE.url}/attar/${attar.slug}`,
             name: attar.name,
           })),
         }}
@@ -85,6 +87,8 @@ export default function Shop() {
           </div>
         </Container>
       </section>
+
+      <AtAGlance show="attars" title="All attars at a glance" />
 
       <Container className="py-8 sm:py-10">
         <div id="search" className="scroll-mt-28">

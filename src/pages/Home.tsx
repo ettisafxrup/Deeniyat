@@ -8,6 +8,7 @@ import {
 import { Link } from 'react-router-dom';
 import { CustomComboBuilder } from '../components/combo/CustomComboBuilder';
 import { HeroShowcase } from '../components/home/HeroShowcase';
+import { AtAGlance } from '../components/home/AtAGlance';
 import { ProductCard } from '../components/product/ProductCard';
 import { ProductImage } from '../components/ui/ProductImage';
 import { Reveal } from '../components/ui/Reveal';
@@ -53,7 +54,7 @@ export default function Home() {
     <>
       <Seo
         title="Alcohol-free attar in Bangladesh"
-        description="Shop 11 alcohol-free attar oils in 3ml and 6ml, roll-on or spray. Cash on delivery or bKash across Bangladesh, with free pickup at BUET and KUET."
+        description={`Shop ${attars.length} alcohol-free attar oils in 3ml and 6ml, roll-on or spray. Cash on delivery or bKash across Bangladesh, with free pickup at BUET and KUET.`}
         path="/"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -61,7 +62,7 @@ export default function Home() {
           name: SITE.name,
           url: SITE.url,
           logo: `${SITE.url}/media/brand/logo-mark-512.png`,
-          sameAs: [SITE.facebook],
+          sameAs: [SITE.facebook, SITE.instagram],
           contactPoint: {
             '@type': 'ContactPoint',
             telephone: `+${SITE.whatsapp.intl}`,
@@ -86,7 +87,7 @@ export default function Home() {
               className="fade-up mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base"
               style={{ animationDelay: '140ms' }}
             >
-              Eleven attar oils in 3ml and 6ml, roll-on or spray. We deliver across Bangladesh —
+              {attars.length} attar oils in 3ml and 6ml, roll-on or spray. We deliver across Bangladesh —
               cash on delivery, bKash, or free pickup at BUET and KUET.
             </p>
             <p
@@ -134,6 +135,8 @@ export default function Home() {
         </div>
       </section>
 
+      <AtAGlance />
+
       <section className="border-b border-line bg-paper-2/50">
         <div className="container-page grid grid-cols-2 gap-5 py-6 lg:grid-cols-4">
           {promises.map(({ icon: Icon, title, text }, index) => (
@@ -152,6 +155,52 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="border-y border-line bg-white">
+        <div className="container-page grid gap-8 py-14 sm:py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16">
+          <Reveal className="relative order-2 lg:order-1">
+            {premiumCombo && (
+              <ProductImage
+                image={premiumCombo.image}
+                sizes="(min-width: 1024px) 50vw, 90vw"
+                className="aspect-[16/10] border border-line"
+              />
+            )}
+            <div className="absolute -bottom-4 left-4 border border-line bg-paper px-3 py-2 text-[11px] text-forest sm:left-6">
+              Free premium tasbih
+            </div>
+          </Reveal>
+          <Reveal className="order-1 lg:order-2" delay={120}>
+            <p className="eyebrow">Explore combo packs</p>
+            <h2 className="mt-3 max-w-[14ch] text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1] text-forest">
+              Five attars. One free tasbih.
+            </h2>
+            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-soft">
+              Ready-made sets start at {formatBdt(300)}. Choose the Regular, Premium or Elite box, or
+              build a custom set with any five attars.
+            </p>
+            <div className="mt-5 grid max-w-xl grid-cols-3 gap-3">
+              {featuredCombos.map((combo) => (
+                <div key={combo.slug} className="rounded-[2px] border border-line bg-paper px-4 py-3">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-olive">{combo.name}</p>
+                  <p className="mt-1 font-display text-[26px] leading-none text-forest">
+                    {formatBdt(combo.price)}
+                  </p>
+                  <p className="mt-1 text-[11px] text-ink-soft/70">{combo.gift}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <Link to="/combos" className="btn btn-primary">
+                Explore combos <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/combos#custom" className="btn btn-secondary">
+                Build your own
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="container-page py-14 sm:py-20">
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-5">
@@ -161,7 +210,7 @@ export default function Home() {
               intro="From clean aquatics to deep oud. Every attar comes in 3ml and 6ml, as a roll-on or a spray."
             />
             <Link to="/shop" className="link-arrow mb-1">
-              View all 11 attars <ArrowRight className="h-4 w-4" />
+              View all {attars.length} attars <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </Reveal>
@@ -189,51 +238,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-white">
-        <div className="container-page grid gap-8 py-14 sm:py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-16">
-          <Reveal className="relative order-2 lg:order-1">
-            {premiumCombo && (
-              <ProductImage
-                image={premiumCombo.image}
-                sizes="(min-width: 1024px) 50vw, 90vw"
-                className="aspect-[16/10] border border-line"
-              />
-            )}
-            <div className="absolute -bottom-4 left-4 border border-line bg-paper px-3 py-2 text-[11px] text-forest sm:left-6">
-              Free premium tasbih
-            </div>
-          </Reveal>
-          <Reveal className="order-1 lg:order-2" delay={120}>
-            <p className="eyebrow">Gift sets</p>
-            <h2 className="mt-3 max-w-[14ch] text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1] text-forest">
-              Five attars. One free tasbih.
-            </h2>
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-soft">
-              Ready-made sets start at {formatBdt(300)}. Choose the Regular box, the Premium box, or
-              build a custom set with any five attars.
-            </p>
-            <div className="mt-5 grid max-w-md grid-cols-2 gap-3">
-              {featuredCombos.map((combo) => (
-                <div key={combo.slug} className="rounded-[2px] border border-line bg-paper px-4 py-3">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-olive">{combo.name}</p>
-                  <p className="mt-1 font-display text-[26px] leading-none text-forest">
-                    {formatBdt(combo.price)}
-                  </p>
-                  <p className="mt-1 text-[11px] text-ink-soft/70">{combo.gift}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <Link to="/combos" className="btn btn-primary">
-                Explore combos <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/combos#custom" className="btn btn-secondary">
-                Build your own
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
 
       <section className="container-page py-14 sm:py-20">
         <Reveal>

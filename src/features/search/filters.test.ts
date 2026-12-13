@@ -10,9 +10,11 @@ describe('catalog filters', () => {
   });
 
   it('searches by English and Bengali name', () => {
+    // "oud" matches oud names and the "Woody & oud" family label; results come back A–Z
     expect(filterAttars(attars, { ...base, query: 'oud' }).map((attar) => attar.slug)).toEqual([
-      'green-irani-bakhoor',
       'ameer-al-oud',
+      'bleu-de-chanel',
+      'green-irani-bakhoor',
       'white-oud',
     ]);
     expect(filterAttars(attars, { ...base, query: 'সালমা' }).map((attar) => attar.slug)).toEqual([

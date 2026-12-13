@@ -3,4 +3,4 @@ Allow: /
 Disallow: /checkout
 Disallow: /order/confirmation
 
-Sitemap: https://deeniyat-wine.vercel.app/sitemap.xml
+Sitemap: https://deeniyatfrag.com/sitemap.xml

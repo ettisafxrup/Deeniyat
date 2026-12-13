@@ -1,3 +1,4 @@
+import { InstagramIcon } from '../components/ui/SocialIcons';
 import {
   ArrowRight,
   Banknote,
@@ -27,7 +28,7 @@ export default function Contact() {
             '@type': 'Organization',
             name: 'Deeniyat',
             telephone: `+${SITE.whatsapp.intl}`,
-            sameAs: [SITE.facebook],
+            sameAs: [SITE.facebook, SITE.instagram],
           },
         }}
       />
@@ -95,6 +96,20 @@ export default function Contact() {
                 <p className="mt-1 text-[15px] font-semibold text-forest">DEENIYAT Official</p>
                 <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-forest">
                   Visit the page <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                </p>
+              </a>
+
+              <a
+                href={SITE.instagram}
+                target="_blank"
+                rel="noreferrer"
+                className="group border border-line bg-white p-4 transition-colors hover:border-forest"
+              >
+                <InstagramIcon size={20} className="text-brass-ink" />
+                <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-olive">Instagram</p>
+                <p className="mt-1 text-[15px] font-semibold text-forest">@deeniyat_fragrance</p>
+                <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-forest">
+                  Follow @deeniyat_fragrance <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                 </p>
               </a>
 

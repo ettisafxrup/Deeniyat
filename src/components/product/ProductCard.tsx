@@ -1,4 +1,4 @@
-import { Plus, ShoppingBag } from 'lucide-react';
+import { Gem, Plus, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getFromPrice } from '../../data/catalog';
 import type { Attar } from '../../data/types';
@@ -47,6 +47,11 @@ export function ProductCard({ attar }: { attar: Attar }) {
           className="aspect-square"
           imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
+        {attar.isElite && (
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-[2px] border border-brass/60 bg-forest-deep/90 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-brass-soft sm:left-3 sm:top-3">
+            <Gem className="h-3 w-3" /> Elite
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col pt-3">

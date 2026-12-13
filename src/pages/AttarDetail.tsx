@@ -1,13 +1,5 @@
-import {
-  ArrowRight,
-  Check,
-  Gift,
-  MapPin,
-  MessageCircle,
-  Plus,
-  ShoppingBag,
-  Star,
-} from 'lucide-react';
+import { ScentProfile } from '../components/product/ScentProfile';
+import { ArrowRight, Check, Gem, Gift, MapPin, MessageCircle, Plus, ShoppingBag, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ProductCard } from '../components/product/ProductCard';
@@ -150,11 +142,15 @@ export default function AttarDetail() {
                 className="aspect-square"
                 imgClassName="transition-transform duration-700 ease-out hover:scale-[1.02]"
               />
-              {attar.isPremium && (
+              {attar.isElite ? (
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[2px] border border-brass/60 bg-forest-deep/95 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-brass-soft">
+                  <Gem className="h-3 w-3" /> Elite
+                </span>
+              ) : attar.isPremium ? (
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[2px] bg-paper/95 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-brass-ink">
                   <Star className="h-3 w-3 fill-current" /> Premium
                 </span>
-              )}
+              ) : null}
             </div>
             <div className="mt-3 grid grid-cols-3 gap-3">
               {[
@@ -209,12 +205,14 @@ export default function AttarDetail() {
 
             <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{attar.description}</p>
 
-            {(attar.slug === 'armani' || attar.slug === 'cool-water') && (
+            {(attar.isElite || attar.slug === 'armani' || attar.slug === 'cool-water') && (
               <p className="mt-3 border-l-2 border-brass/60 pl-3 text-[11.5px] leading-relaxed text-ink-soft/80">
                 Inspired scent profile only. Deeniyat is independent and not affiliated with any
                 designer fragrance house.
               </p>
             )}
+
+            <ScentProfile attar={attar} />
 
             <div className="mt-6 rounded-[4px] border border-line bg-white p-4 sm:p-5">
               <div className="flex items-baseline justify-between gap-4">

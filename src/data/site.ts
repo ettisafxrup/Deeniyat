@@ -4,7 +4,7 @@ export const SITE = {
   tagline: 'Pure attar, pure intention.',
   description:
     'Alcohol-free attar oils in 3ml and 6ml, made for everyday wear. Delivered across Bangladesh with cash on delivery, bKash or free campus pickup at BUET and KUET.',
-  url: 'https://deeniyat-wine.vercel.app',
+  url: 'https://deeniyatfrag.com',
   locale: 'en_BD',
   country: 'Bangladesh',
   serviceArea: 'Delivered across Bangladesh',
@@ -12,6 +12,8 @@ export const SITE = {
   currency: 'BDT',
   facebook: 'https://www.facebook.com/DEENIYAT.Official.25',
   facebookLabel: 'DEENIYAT on Facebook',
+  instagram: 'https://www.instagram.com/deeniyat_fragrance/',
+  instagramLabel: 'Deeniyat on Instagram',
   whatsapp: {
     display: '01522123642',
     intl: '8801522123642',
@@ -21,8 +23,8 @@ export const SITE = {
     intl: '8801711308962',
   },
   bkash: {
-    display: '01711308962',
-    intl: '8801711308962',
+    display: '01711125777',
+    intl: '8801711125777',
   },
   orderEndpoint:
     (import.meta.env.VITE_ORDER_ENDPOINT as string | undefined) ??
@@ -112,7 +114,7 @@ export const FAQ = [
   {
     question: 'How do I pay?',
     answer:
-      'Cash on delivery, or bKash in advance. For bKash, send the exact total to 01711308962 and enter your sender number and TrxID in the order form. We verify the TrxID before dispatch.',
+      'Cash on delivery, or bKash in advance. For bKash, send the exact total to 01711125777 and enter your sender number and TrxID in the order form. We verify the TrxID before dispatch.',
   },
   {
     question: 'Do I need an account?',
@@ -169,7 +171,7 @@ export const POLICIES = [
   {
     title: 'bKash payments',
     points: [
-      'Send the exact order total to 01711308962.',
+      'Send the exact order total to 01711125777.',
       'Enter the sender number and TrxID in the order form.',
       'We verify the TrxID before dispatch. If we cannot verify it, we will ask you on WhatsApp.',
     ],

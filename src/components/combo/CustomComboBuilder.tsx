@@ -1,13 +1,18 @@
-import { Check, Gift, ShoppingBag, Star } from 'lucide-react';
+import { Check, Gem, Gift, ShoppingBag, Star } from 'lucide-react';
 import { useState } from 'react';
 import {
   CUSTOM_BASE_PRICE,
   CUSTOM_PREMIUM_PRICE,
   CUSTOM_SLOTS,
+  ELITE_MIN_PICKS,
+  ELITE_PRICE,
   attars,
+  countElitePicks,
   countPremiumPicks,
   getAttar,
+  getCustomGift,
   getCustomPrice,
+  getCustomTier,
 } from '../../data/catalog';
 import { useCart } from '../../features/cart/CartContext';
 import { useOrder } from '../../features/order/OrderContext';
@@ -24,7 +29,9 @@ export function CustomComboBuilder() {
 
   const price = getCustomPrice(picks);
   const premiumCount = countPremiumPicks(picks);
-  const isPremiumTier = premiumCount > 3;
+  const eliteCount = countElitePicks(picks);
+  const tier = getCustomTier(picks);
+  const tierLabel = tier === 'elite' ? 'Elite tier' : tier === 'premium' ? 'Premium tier' : 'Regular tier';
 
   const setPick = (index: number, slug: string) => {
     setPicks((current) => current.map((pick, pickIndex) => (pickIndex === index ? slug : pick)));
@@ -65,17 +72,18 @@ export function CustomComboBuilder() {
               {formatBdt(price)}
             </p>
             <p className="mt-2 text-[12px] text-paper/60">
-              {isPremiumTier ? 'Premium tier' : 'Regular tier'} · {premiumCount} premium pick
-              {premiumCount === 1 ? '' : 's'}
+              {tierLabel} · {premiumCount} premium pick{premiumCount === 1 ? '' : 's'}
+              {eliteCount > 0 && ` · ${eliteCount} Elite`}
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-paper/55">
               {formatBdt(CUSTOM_BASE_PRICE)} for 3 or fewer premium picks.{' '}
-              {formatBdt(CUSTOM_PREMIUM_PRICE)} for 4 or 5.
+              {formatBdt(CUSTOM_PREMIUM_PRICE)} for 4 or 5.{' '}
+              {formatBdt(ELITE_PRICE)} (Elite Package) for {ELITE_MIN_PICKS} or more Elite picks.
             </p>
           </div>
 
           <div className="mt-5 flex items-center gap-2 text-[12px] text-paper/70">
-            <Gift className="h-4 w-4 text-brass-soft" /> Free tasbih included
+            <Gift className="h-4 w-4 text-brass-soft" /> {getCustomGift(picks)}
           </div>
         </div>
 
@@ -109,7 +117,7 @@ export function CustomComboBuilder() {
                       return (
                         <option key={attar.slug} value={attar.slug} disabled={takenElsewhere}>
                           {attar.name} — {attar.nameBn}
-                          {attar.isPremium ? ' ★' : ''}
+                          {attar.isElite ? ' ♦ Elite' : attar.isPremium ? ' ★' : ''}
                         </option>
                       );
                     })}
@@ -123,6 +131,11 @@ export function CustomComboBuilder() {
             <Star className="mt-0.5 h-3 w-3 shrink-0 fill-brass text-brass" />
             ★ marks premium attars. More than 3 premium picks moves the set to the ৳{CUSTOM_PREMIUM_PRICE}{' '}
             tier.
+          </p>
+          <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-soft/70">
+            <Gem className="mt-0.5 h-3 w-3 shrink-0 text-forest" />
+            ♦ marks Elite attars (they count as premium too). Pick {ELITE_MIN_PICKS} or more and your set
+            becomes an Elite Package at ৳{ELITE_PRICE}, with a free premium tasbih.
           </p>
 
           <div className="mt-5 flex items-center gap-2">

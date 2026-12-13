@@ -1,7 +1,7 @@
 import { Gift, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getAttar } from '../../data/catalog';
-import type { Combo } from '../../data/types';
+import type { Combo, ReadyComboSlug } from '../../data/types';
 import { useCart } from '../../features/cart/CartContext';
 import { useOrder } from '../../features/order/OrderContext';
 import { formatBdt } from '../../lib/format';
@@ -15,7 +15,7 @@ export function ComboCard({ combo }: { combo: Combo }) {
 
   if (combo.isCustom) return null;
 
-  const line = { kind: 'combo' as const, slug: combo.slug as 'regular' | 'premium', quantity: 1 };
+  const line = { kind: 'combo' as const, slug: combo.slug as ReadyComboSlug, quantity: 1 };
 
   const handleAdd = () => {
     addLine(line);
@@ -26,7 +26,10 @@ export function ComboCard({ combo }: { combo: Combo }) {
   };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[4px] border border-line bg-white transition-colors duration-300 hover:border-forest/45">
+    <article
+      id={combo.slug}
+      className="group flex h-full scroll-mt-28 flex-col overflow-hidden rounded-[4px] border border-line bg-white transition-colors duration-300 hover:border-forest/45"
+    >
       <ProductImage
         image={combo.image}
         sizes="(min-width: 1024px) 45vw, 90vw"
@@ -62,7 +65,9 @@ export function ComboCard({ combo }: { combo: Combo }) {
               if (!attar) return null;
               return (
                 <li key={slug} className="flex items-center justify-between gap-3 text-[13px]">
-                  <span className="text-ink">{attar.name}</span>
+                  <Link to={`/attar/${slug}`} className="text-ink underline decoration-line underline-offset-4 hover:text-forest">
+                    {attar.name}
+                  </Link>
                   <span className="shrink-0 text-[11px] text-olive">{attar.character}</span>
                 </li>
               );

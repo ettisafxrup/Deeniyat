@@ -2,6 +2,14 @@ export type Size = '3ml' | '6ml';
 export type Bottle = 'roll-on' | 'spray';
 export type Family = 'fresh' | 'woody' | 'sweet' | 'floral' | 'traditional' | 'spicy';
 export type Intensity = 1 | 2 | 3;
+/** 1 = light, 2 = moderate, 3 = strong. Used for longevity and projection. */
+export type Level = 1 | 2 | 3;
+
+export type ScentNotes = {
+  top: string[];
+  heart: string[];
+  base: string[];
+};
 
 export type MediaImage = {
   src: string;
@@ -19,14 +27,21 @@ export type Attar = {
   family: Family;
   character: string;
   intensity: Intensity;
+  notes: ScentNotes;
+  longevity: Level;
+  projection: Level;
   description: string;
   isPremium: boolean;
+  /** Designer-inspired line. Elite attars also count as premium. */
+  isElite?: boolean;
   image: MediaImage;
   prices: Record<Size, number>;
 };
 
+export type ReadyComboSlug = 'regular' | 'premium' | 'elite';
+
 export type Combo = {
-  slug: 'regular' | 'premium' | 'custom';
+  slug: ReadyComboSlug | 'custom';
   name: string;
   nameBn: string;
   price: number;
@@ -58,7 +73,7 @@ export type AttarLine = {
 
 export type ComboLine = {
   kind: 'combo';
-  slug: 'regular' | 'premium';
+  slug: ReadyComboSlug;
   quantity: number;
 };
 

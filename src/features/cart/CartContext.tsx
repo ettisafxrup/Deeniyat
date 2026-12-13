@@ -50,7 +50,7 @@ const sanitizeLine = (value: unknown): CartLine | null => {
   }
 
   if (line.kind === 'combo') {
-    if (line.slug !== 'regular' && line.slug !== 'premium') return null;
+    if (line.slug !== 'regular' && line.slug !== 'premium' && line.slug !== 'elite') return null;
     if (!getCombo(line.slug)) return null;
     return { kind: 'combo', slug: line.slug, quantity };
   }

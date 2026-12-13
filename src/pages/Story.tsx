@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Container } from '../components/ui/Container';
 import { Reveal } from '../components/ui/Reveal';
 import { Seo } from '../components/ui/Seo';
+import { attars } from '../data/catalog';
 import { FOUNDERS, STORY } from '../data/site';
 
 const icons = [ShieldCheck, Heart, Sparkles];
@@ -132,7 +133,7 @@ export default function Story() {
               Try the collection
             </p>
             <p className="mt-2 max-w-lg font-display text-[clamp(1.6rem,3vw,2.2rem)] leading-tight">
-              Eleven attars. Start with a 3ml and find your scent.
+              {attars.length} attars. Start with a 3ml and find your scent.
             </p>
           </div>
           <Link to="/shop" className="btn btn-paper shrink-0">

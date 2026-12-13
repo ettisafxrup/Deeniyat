@@ -7,10 +7,18 @@ export function ScrollToTop() {
   useEffect(() => {
     if (hash) {
       const id = decodeURIComponent(hash.slice(1));
-      const timer = window.setTimeout(() => {
+      // Pages are lazy-loaded, so the target may not exist yet. Keep looking for up to ~2s.
+      let tries = 0;
+      let timer = 0;
+      const find = () => {
         const element = document.getElementById(id);
-        if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (tries++ < 20) {
+          timer = window.setTimeout(find, 100);
+        }
+      };
+      timer = window.setTimeout(find, 60);
       return () => window.clearTimeout(timer);
     }
 

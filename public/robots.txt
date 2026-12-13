@@ -3,4 +3,4 @@ Allow: /
 Disallow: /checkout
 Disallow: /order/confirmation
 
-Sitemap: https://deeniyatfrag.com/sitemap.xml
+Sitemap: https://www.deeniyatfrag.com/sitemap.xml

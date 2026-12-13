@@ -4,7 +4,7 @@ export const SITE = {
   tagline: 'Pure attar, pure intention.',
   description:
     'Alcohol-free attar oils in 3ml and 6ml, made for everyday wear. Delivered across Bangladesh with cash on delivery, bKash or free campus pickup at BUET and KUET.',
-  url: 'https://deeniyatfrag.com',
+  url: 'https://www.deeniyatfrag.com',
   locale: 'en_BD',
   country: 'Bangladesh',
   serviceArea: 'Delivered across Bangladesh',

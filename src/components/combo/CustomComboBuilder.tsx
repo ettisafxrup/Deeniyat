@@ -1,18 +1,17 @@
-import { Check, Gem, Gift, ShoppingBag, Star } from 'lucide-react';
+import { Check, Gem, Gift, Lightbulb, ShoppingBag, Star } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   CUSTOM_BASE_PRICE,
-  CUSTOM_PREMIUM_PRICE,
+  CUSTOM_ELITE_EXTRA,
+  CUSTOM_MAX_ELITE,
+  CUSTOM_PREMIUM_EXTRA,
   CUSTOM_SLOTS,
-  ELITE_MIN_PICKS,
-  ELITE_PRICE,
   attars,
-  countElitePicks,
-  countPremiumPicks,
   getAttar,
+  getCombo,
+  getCustomBreakdown,
   getCustomGift,
-  getCustomPrice,
-  getCustomTier,
 } from '../../data/catalog';
 import { useCart } from '../../features/cart/CartContext';
 import { useOrder } from '../../features/order/OrderContext';
@@ -27,11 +26,19 @@ export function CustomComboBuilder() {
   const { openSingle } = useOrder();
   const { showToast } = useToast();
 
-  const price = getCustomPrice(picks);
-  const premiumCount = countPremiumPicks(picks);
-  const eliteCount = countElitePicks(picks);
-  const tier = getCustomTier(picks);
-  const tierLabel = tier === 'elite' ? 'Elite tier' : tier === 'premium' ? 'Premium tier' : 'Regular tier';
+  const breakdown = getCustomBreakdown(picks);
+  const price = breakdown.total;
+  const eliteFull = breakdown.eliteCount >= CUSTOM_MAX_ELITE;
+  const premiumPackage = getCombo('premium');
+  const elitePackage = getCombo('elite');
+
+  // Point people to a ready-made box when it is the better deal for what they are building.
+  const tip =
+    breakdown.eliteCount >= CUSTOM_MAX_ELITE && elitePackage
+      ? { text: `Want all five Elite attars? The Elite Package has them for ${formatBdt(elitePackage.price)} with a free premium tasbih.`, to: '/combos#elite' }
+      : breakdown.premiumCount + breakdown.eliteCount >= 4 && premiumPackage && premiumPackage.price < price
+        ? { text: `Mostly premium? The Premium Package gives you five premium attars for ${formatBdt(premiumPackage.price)}.`, to: '/combos#premium' }
+        : null;
 
   const setPick = (index: number, slug: string) => {
     setPicks((current) => current.map((pick, pickIndex) => (pickIndex === index ? slug : pick)));
@@ -71,19 +78,30 @@ export function CustomComboBuilder() {
             <p className="mt-1 font-display text-[38px] leading-none text-brass-soft">
               {formatBdt(price)}
             </p>
-            <p className="mt-2 text-[12px] text-paper/60">
-              {tierLabel} · {premiumCount} premium pick{premiumCount === 1 ? '' : 's'}
-              {eliteCount > 0 && ` · ${eliteCount} Elite`}
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-paper/55">
-              {formatBdt(CUSTOM_BASE_PRICE)} for 3 or fewer premium picks.{' '}
-              {formatBdt(CUSTOM_PREMIUM_PRICE)} for 4 or 5.{' '}
-              {formatBdt(ELITE_PRICE)} (Elite Package) for {ELITE_MIN_PICKS} or more Elite picks.
-            </p>
+            <dl className="mt-3 space-y-1 text-[12px] text-paper/70">
+              <div className="flex justify-between gap-3">
+                <dt>Base price (any 5 attars)</dt>
+                <dd>{formatBdt(breakdown.base)}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>
+                  ★ Premium × {breakdown.premiumCount}{' '}
+                  <span className="text-paper/45">(+{formatBdt(CUSTOM_PREMIUM_EXTRA)} each)</span>
+                </dt>
+                <dd>+{formatBdt(breakdown.premiumExtra)}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt>
+                  ♦ Elite × {breakdown.eliteCount}{' '}
+                  <span className="text-paper/45">(+{formatBdt(CUSTOM_ELITE_EXTRA)} each, max {CUSTOM_MAX_ELITE})</span>
+                </dt>
+                <dd>+{formatBdt(breakdown.eliteExtra)}</dd>
+              </div>
+            </dl>
           </div>
 
           <div className="mt-5 flex items-center gap-2 text-[12px] text-paper/70">
-            <Gift className="h-4 w-4 text-brass-soft" /> {getCustomGift(picks)}
+            <Gift className="h-4 w-4 text-brass-soft" /> {getCustomGift()}
           </div>
         </div>
 
@@ -114,10 +132,17 @@ export function CustomComboBuilder() {
                     {attars.map((attar) => {
                       const takenElsewhere =
                         picks.includes(attar.slug) && attar.slug !== picks[index];
+                      // Once two Elite attars are in the set, other slots can't take a third.
+                      const eliteLimit =
+                        Boolean(attar.isElite) && eliteFull && !getAttar(picks[index])?.isElite;
                       return (
-                        <option key={attar.slug} value={attar.slug} disabled={takenElsewhere}>
+                        <option key={attar.slug} value={attar.slug} disabled={takenElsewhere || eliteLimit}>
                           {attar.name} — {attar.nameBn}
-                          {attar.isElite ? ' ♦ Elite' : attar.isPremium ? ' ★' : ''}
+                          {attar.isElite
+                            ? ` ♦ Elite +৳${CUSTOM_ELITE_EXTRA}${eliteLimit ? ' (max 2)' : ''}`
+                            : attar.isPremium
+                              ? ` ★ +৳${CUSTOM_PREMIUM_EXTRA}`
+                              : ''}
                         </option>
                       );
                     })}
@@ -129,14 +154,28 @@ export function CustomComboBuilder() {
 
           <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-soft/70">
             <Star className="mt-0.5 h-3 w-3 shrink-0 fill-brass text-brass" />
-            ★ marks premium attars. More than 3 premium picks moves the set to the ৳{CUSTOM_PREMIUM_PRICE}{' '}
-            tier.
+            Start from {formatBdt(CUSTOM_BASE_PRICE)} for any five attars. Each ★ Premium pick adds{' '}
+            {formatBdt(CUSTOM_PREMIUM_EXTRA)}.
           </p>
           <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-soft/70">
             <Gem className="mt-0.5 h-3 w-3 shrink-0 text-forest" />
-            ♦ marks Elite attars (they count as premium too). Pick {ELITE_MIN_PICKS} or more and your set
-            becomes an Elite Package at ৳{ELITE_PRICE}, with a free premium tasbih.
+            Each ♦ Elite pick adds {formatBdt(CUSTOM_ELITE_EXTRA)}. You can add up to {CUSTOM_MAX_ELITE} Elite
+            attars to a custom set.
           </p>
+          <p lang="bn" className="mt-1.5 text-[11px] leading-relaxed text-ink-soft/70">
+            যেকোনো ৫টি আতর ৳{CUSTOM_BASE_PRICE} থেকে শুরু। প্রতিটি প্রিমিয়াম আতরে +৳{CUSTOM_PREMIUM_EXTRA}, প্রতিটি
+            এলিট আতরে +৳{CUSTOM_ELITE_EXTRA} (সর্বোচ্চ {CUSTOM_MAX_ELITE}টি এলিট)।
+          </p>
+
+          {tip && (
+            <Link
+              to={tip.to}
+              className="mt-3 flex items-start gap-2 rounded-[2px] border border-brass/50 bg-paper-2/60 px-3 py-2.5 text-[12px] leading-relaxed text-forest hover:border-forest"
+            >
+              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brass-ink" />
+              <span>{tip.text}</span>
+            </Link>
+          )}
 
           <div className="mt-5 flex items-center gap-2">
             <button type="button" onClick={() => openSingle(line)} className="btn btn-primary flex-1">

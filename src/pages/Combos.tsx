@@ -6,15 +6,23 @@ import { Container } from '../components/ui/Container';
 import { Reveal } from '../components/ui/Reveal';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { Seo } from '../components/ui/Seo';
-import { CUSTOM_BASE_PRICE, ELITE_MIN_PICKS, ELITE_PRICE, combos } from '../data/catalog';
+import {
+  CUSTOM_BASE_PRICE,
+  CUSTOM_ELITE_EXTRA,
+  CUSTOM_MAX_ELITE,
+  CUSTOM_MAX_PRICE,
+  CUSTOM_PREMIUM_EXTRA,
+  ELITE_PRICE,
+  combos,
+} from '../data/catalog';
 import { SITE } from '../data/site';
 import { whatsappContactLink } from '../features/order/message';
 import { formatBdt } from '../lib/format';
 
 const comparisons = [
-  { label: 'Price', regular: '৳300', premium: '৳350', elite: `৳${ELITE_PRICE}`, custom: `৳${CUSTOM_BASE_PRICE}–${ELITE_PRICE}` },
-  { label: 'Attars inside', regular: '5', premium: '5', elite: '5 Elite', custom: '5 — your choice' },
-  { label: 'Tasbih', regular: 'Included', premium: 'Premium tasbih', elite: 'Premium tasbih', custom: 'Included (premium for Elite sets)' },
+  { label: 'Price', regular: '৳300', premium: '৳350', elite: `৳${ELITE_PRICE}`, custom: `৳${CUSTOM_BASE_PRICE}–${CUSTOM_MAX_PRICE}` },
+  { label: 'Attars inside', regular: '5', premium: '5', elite: '5 Elite', custom: `5 — your choice (up to ${CUSTOM_MAX_ELITE} Elite)` },
+  { label: 'Tasbih', regular: 'Included', premium: 'Premium tasbih', elite: 'Premium tasbih', custom: 'Included' },
   { label: 'Best for', regular: 'First-time gifts', premium: 'A richer gift', elite: 'Designer-style scents', custom: 'A personal gift' },
 ];
 
@@ -155,7 +163,7 @@ export default function Combos() {
               <SectionHeading
                 eyebrow="How the custom set works"
                 title="Pick five. We’ll handle the rest."
-                intro={`Start with the Regular set and swap any pick above. The price updates as you go: ৳330 if you choose three or fewer premium picks, ৳350 if you choose four or five, and ৳${ELITE_PRICE} — the Elite Package price — if ${ELITE_MIN_PICKS} or more of your picks are Elite.`}
+                intro={`Start with the Regular set and swap any pick above. Any five attars cost ৳${CUSTOM_BASE_PRICE}; each Premium pick adds ৳${CUSTOM_PREMIUM_EXTRA} and each Elite pick adds ৳${CUSTOM_ELITE_EXTRA}, with up to ${CUSTOM_MAX_ELITE} Elite attars per set. For all-Premium or all-Elite, the ready-made boxes are the better deal.`}
               />
               <ul className="mt-4 space-y-2 text-[13px] text-ink-soft">
                 {[

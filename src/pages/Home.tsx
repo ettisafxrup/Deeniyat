@@ -8,7 +8,6 @@ import {
 import { Link } from 'react-router-dom';
 import { CustomComboBuilder } from '../components/combo/CustomComboBuilder';
 import { HeroShowcase } from '../components/home/HeroShowcase';
-import { AtAGlance } from '../components/home/AtAGlance';
 import { ProductCard } from '../components/product/ProductCard';
 import { ProductImage } from '../components/ui/ProductImage';
 import { Reveal } from '../components/ui/Reveal';
@@ -48,7 +47,6 @@ const steps = [
 ];
 
 export default function Home() {
-  const featured = attars.slice(0, 8);
 
   return (
     <>
@@ -135,7 +133,42 @@ export default function Home() {
         </div>
       </section>
 
-      <AtAGlance />
+      <section id="collection" className="container-page scroll-mt-24 py-12 sm:py-16">
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <SectionHeading
+              eyebrow={`The collection · all ${attars.length} attars, A–Z`}
+              title="Find your character."
+              intro="From clean aquatics to deep oud. Every attar comes in 3ml and 6ml, as a roll-on or a spray."
+            />
+            <Link to="/shop" className="link-arrow mb-1">
+              Open the shop <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </Reveal>
+
+        <Reveal delay={90}>
+          <div className="mt-7 flex flex-wrap gap-2">
+            {FAMILIES.filter((family) => family.id !== 'all').map((family) => (
+              <Link
+                key={family.id}
+                to={`/shop?family=${family.id}`}
+                className="press rounded-full border border-line bg-white px-3.5 py-1.5 text-[12px] font-medium text-ink-soft hover:border-forest hover:text-forest"
+              >
+                {family.label}
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+
+        <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
+          {attars.map((attar, index) => (
+            <Reveal key={attar.slug} className="h-full" delay={(index % 4) * 70}>
+              <ProductCard attar={attar} />
+            </Reveal>
+          ))}
+        </div>
+      </section>
 
       <section className="border-b border-line bg-paper-2/50">
         <div className="container-page grid grid-cols-2 gap-5 py-6 lg:grid-cols-4">
@@ -215,42 +248,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="container-page py-14 sm:py-20">
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <SectionHeading
-              eyebrow="The collection"
-              title="Find your character."
-              intro="From clean aquatics to deep oud. Every attar comes in 3ml and 6ml, as a roll-on or a spray."
-            />
-            <Link to="/shop" className="link-arrow mb-1">
-              View all {attars.length} attars <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </Reveal>
-
-        <Reveal delay={90}>
-          <div className="mt-7 flex flex-wrap gap-2">
-            {FAMILIES.filter((family) => family.id !== 'all').map((family) => (
-              <Link
-                key={family.id}
-                to={`/shop?family=${family.id}`}
-                className="press rounded-full border border-line bg-white px-3.5 py-1.5 text-[12px] font-medium text-ink-soft hover:border-forest hover:text-forest"
-              >
-                {family.label}
-              </Link>
-            ))}
-          </div>
-        </Reveal>
-
-        <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
-          {featured.map((attar, index) => (
-            <Reveal key={attar.slug} className="h-full" delay={(index % 4) * 70}>
-              <ProductCard attar={attar} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
 
 
       <section className="container-page py-14 sm:py-20">

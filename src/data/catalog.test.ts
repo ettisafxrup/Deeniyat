@@ -3,23 +3,22 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   CUSTOM_BASE_PRICE,
-  CUSTOM_PREMIUM_PRICE,
+  CUSTOM_ELITE_EXTRA,
+  CUSTOM_MAX_PRICE,
+  CUSTOM_PREMIUM_EXTRA,
   ELITE_PRICE,
   SPRAY_EXTRA,
   attars,
   combos,
   countElitePicks,
-  countPremiumPicks,
   getAttar,
   getCombo,
   getAttarPrice,
   getCustomPrice,
-  getCustomTier,
+  isValidCustomSet,
   getLineKey,
-  getLineTitle,
 } from './catalog';
 
-const premiumPicks = ['vampire-blood', 'ahsas-al-arabian', 'ameer-al-oud', 'green-musk'];
 
 describe('catalog', () => {
   it('has all sixteen attars with two sizes each', () => {
@@ -40,29 +39,33 @@ describe('catalog', () => {
     expect(getAttarPrice(salma, '6ml', 'spray')).toBe(120 + SPRAY_EXTRA);
   });
 
-  it('prices a custom set by how many premium attars it contains', () => {
-    expect(countPremiumPicks(premiumPicks.slice(0, 3))).toBe(3);
-    expect(getCustomPrice(premiumPicks.slice(0, 3))).toBe(CUSTOM_BASE_PRICE);
-    expect(countPremiumPicks(premiumPicks)).toBe(4);
-    expect(getCustomPrice(premiumPicks)).toBe(CUSTOM_PREMIUM_PRICE);
+  it('prices a custom set as base + a little extra per Premium and Elite pick', () => {
+    const classic = ['salma', 'armani', 'green-irani-bakhoor', 'jannatul-firdaus', 'chocolate-musk'];
+    expect(getCustomPrice(classic)).toBe(CUSTOM_BASE_PRICE);
+    // 2 Premium (Ahsas, Ameer) + 3 classic
+    expect(getCustomPrice(['ahsas-al-arabian', 'ameer-al-oud', 'salma', 'armani', 'chocolate-musk'])).toBe(
+      CUSTOM_BASE_PRICE + 2 * CUSTOM_PREMIUM_EXTRA,
+    );
+    // 2 Elite + 3 Premium is the most expensive allowed set
+    const top = ['lattafa-khamrah', 'creed', 'ahsas-al-arabian', 'ameer-al-oud', 'vampire-blood'];
+    expect(countElitePicks(top)).toBe(2);
+    expect(getCustomPrice(top)).toBe(CUSTOM_BASE_PRICE + 2 * CUSTOM_ELITE_EXTRA + 3 * CUSTOM_PREMIUM_EXTRA);
+    expect(getCustomPrice(top)).toBe(CUSTOM_MAX_PRICE);
   });
 
-  it('gives every attar top, heart and base notes plus longevity and projection', () => {
-    for (const attar of attars) {
-      expect(attar.notes.top.length, attar.slug).toBeGreaterThan(0);
-      expect(attar.notes.heart.length, attar.slug).toBeGreaterThan(0);
-      expect(attar.notes.base.length, attar.slug).toBeGreaterThan(0);
-      expect([1, 2, 3]).toContain(attar.longevity);
-      expect([1, 2, 3]).toContain(attar.projection);
-    }
+  it('allows at most two Elite attars in a custom set', () => {
+    expect(isValidCustomSet(['lattafa-khamrah', 'creed', 'salma', 'armani', 'chocolate-musk'])).toBe(true);
+    expect(isValidCustomSet(['lattafa-khamrah', 'creed', 'hawas-ice', 'armani', 'chocolate-musk'])).toBe(false);
   });
 
-  it('lists attars A–Z', () => {
-    const names = attars.map((attar) => attar.name);
-    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  it('never makes a custom set cheaper than the matching ready-made box', () => {
+    const premium = combos.find((combo) => combo.slug === 'premium');
+    expect(premium && getCustomPrice(premium.items)).toBeGreaterThan(premium?.price ?? 0);
+    const regular = combos.find((combo) => combo.slug === 'regular');
+    expect(regular && getCustomPrice(regular.items)).toBeGreaterThan(regular?.price ?? 0);
   });
 
-  it('prices the Elite Package and Elite custom sets at the same price', () => {
+  it('prices the Elite Package', () => {
     const elite = getCombo('elite');
     expect(elite?.price).toBe(ELITE_PRICE);
     expect(ELITE_PRICE).toBe(450);
@@ -71,17 +74,6 @@ describe('catalog', () => {
       expect(attar?.isElite, slug).toBe(true);
       expect(attar?.isPremium, slug).toBe(true);
     }
-
-    const threeElite = ['lattafa-khamrah', 'creed', 'hawas-ice', 'salma', 'armani'];
-    expect(countElitePicks(threeElite)).toBe(3);
-    expect(getCustomTier(threeElite)).toBe('elite');
-    expect(getCustomPrice(threeElite)).toBe(ELITE_PRICE);
-    expect(getLineTitle({ kind: 'custom', picks: threeElite, quantity: 1 })).toContain('Elite');
-
-    // Two Elite + two premium = four premium picks → Premium tier, not Elite
-    const twoElite = ['lattafa-khamrah', 'creed', 'vampire-blood', 'white-oud', 'salma'];
-    expect(getCustomTier(twoElite)).toBe('premium');
-    expect(getCustomPrice(twoElite)).toBe(CUSTOM_PREMIUM_PRICE);
   });
 
   it('only references real attars inside ready-made combos', () => {

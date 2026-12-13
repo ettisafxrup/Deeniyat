@@ -13,7 +13,8 @@ import { Seo } from '../components/ui/Seo';
 import { useToast } from '../components/ui/Toast';
 import {
   BOTTLE_OPTIONS,
-  CUSTOM_PREMIUM_PRICE,
+  CUSTOM_ELITE_EXTRA,
+  CUSTOM_PREMIUM_EXTRA,
   FAMILY_LABELS,
   SIZE_OPTIONS,
   SPRAY_EXTRA,
@@ -317,7 +318,7 @@ export default function AttarDetail() {
                       to="/combos#custom"
                       className="inline-flex items-center gap-1.5 border border-line bg-white px-3 py-1.5 text-[11px] font-medium text-forest transition-colors hover:border-forest"
                     >
-                      Custom set · from {formatBdt(CUSTOM_PREMIUM_PRICE)}
+                      In a custom set · +{formatBdt(attar.isElite ? CUSTOM_ELITE_EXTRA : CUSTOM_PREMIUM_EXTRA)}
                     </Link>
                   )}
                 </div>

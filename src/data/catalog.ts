@@ -36,11 +36,16 @@ const comboImage = (slug: Combo['slug'], alt: string): MediaImage => ({
 
 export const SPRAY_EXTRA = 30;
 export const CUSTOM_BASE_PRICE = 330;
-export const CUSTOM_PREMIUM_PRICE = 350;
-/** Elite Package price. A custom set with ELITE_MIN_PICKS or more Elite attars costs the same. */
+/** Custom set pricing: a base price, plus a small extra for every Premium or Elite pick. */
+export const CUSTOM_PREMIUM_EXTRA = 10;
+export const CUSTOM_ELITE_EXTRA = 25;
+/** Only a couple of Elite attars fit in a custom set; all five Elite is the Elite Package. */
+export const CUSTOM_MAX_ELITE = 2;
 export const ELITE_PRICE = 450;
-export const ELITE_MIN_PICKS = 3;
 export const CUSTOM_SLOTS = 5;
+/** Most a custom set can cost: two Elite picks and three Premium picks. */
+export const CUSTOM_MAX_PRICE =
+  CUSTOM_BASE_PRICE + CUSTOM_MAX_ELITE * CUSTOM_ELITE_EXTRA + (CUSTOM_SLOTS - CUSTOM_MAX_ELITE) * CUSTOM_PREMIUM_EXTRA;
 
 export const SIZE_OPTIONS: { id: Size; label: string }[] = [
   { id: '3ml', label: '3 ml' },
@@ -404,7 +409,7 @@ export const combos: Combo[] = [
     gift: 'Free tasbih included',
     isCustom: true,
     description:
-      'Choose any five attars and build your own gift box. ৳330 for three or fewer premium picks, ৳350 for four or more, and ৳450 (Elite) with three or more Elite picks.',
+      'Choose any five attars and build your own gift box. From ৳330, plus ৳10 for each Premium pick and ৳25 for each Elite pick (up to two Elite).',
   },
 ];
 
@@ -473,26 +478,44 @@ export const countPremiumPicks = (picks: string[]): number =>
 export const countElitePicks = (picks: string[]): number =>
   picks.filter((slug) => getAttar(slug)?.isElite).length;
 
-export type CustomTier = 'regular' | 'premium' | 'elite';
+/** Premium picks that are not Elite (Elite attars are priced on their own). */
+export const countPremiumOnlyPicks = (picks: string[]): number =>
+  picks.filter((slug) => {
+    const attar = getAttar(slug);
+    return Boolean(attar?.isPremium && !attar.isElite);
+  }).length;
 
-/** Three or more Elite picks make an Elite set; otherwise more than three premium picks make a Premium set. */
-export const getCustomTier = (picks: string[]): CustomTier => {
-  if (countElitePicks(picks) >= ELITE_MIN_PICKS) return 'elite';
-  if (countPremiumPicks(picks) > 3) return 'premium';
-  return 'regular';
+export type CustomBreakdown = {
+  base: number;
+  premiumCount: number;
+  premiumExtra: number;
+  eliteCount: number;
+  eliteExtra: number;
+  total: number;
 };
 
-const CUSTOM_TIER_PRICE: Record<CustomTier, number> = {
-  regular: CUSTOM_BASE_PRICE,
-  premium: CUSTOM_PREMIUM_PRICE,
-  elite: ELITE_PRICE,
+export const getCustomBreakdown = (picks: string[]): CustomBreakdown => {
+  const premiumCount = countPremiumOnlyPicks(picks);
+  const eliteCount = countElitePicks(picks);
+  const premiumExtra = premiumCount * CUSTOM_PREMIUM_EXTRA;
+  const eliteExtra = eliteCount * CUSTOM_ELITE_EXTRA;
+  return {
+    base: CUSTOM_BASE_PRICE,
+    premiumCount,
+    premiumExtra,
+    eliteCount,
+    eliteExtra,
+    total: CUSTOM_BASE_PRICE + premiumExtra + eliteExtra,
+  };
 };
 
-export const getCustomPrice = (picks: string[]): number => CUSTOM_TIER_PRICE[getCustomTier(picks)];
+export const getCustomPrice = (picks: string[]): number => getCustomBreakdown(picks).total;
 
-/** Elite custom sets get the same gift as the Elite Package. */
-export const getCustomGift = (picks: string[]): string =>
-  getCustomTier(picks) === 'elite' ? 'Free premium tasbih' : 'Free tasbih included';
+/** A custom set may hold at most CUSTOM_MAX_ELITE Elite attars. */
+export const isValidCustomSet = (picks: string[]): boolean =>
+  picks.length === CUSTOM_SLOTS && countElitePicks(picks) <= CUSTOM_MAX_ELITE;
+
+export const getCustomGift = (): string => 'Free tasbih included';
 
 export const getComboPrice = (combo: Combo, picks?: string[]): number =>
   combo.isCustom ? getCustomPrice(picks ?? []) : combo.price;
@@ -515,9 +538,6 @@ export const getLineUnitPrice = (line: CartLine): number => {
 export const getLineTitle = (line: CartLine): string => {
   if (line.kind === 'attar') return getAttar(line.slug)?.name ?? 'Attar';
   if (line.kind === 'combo') return getCombo(line.slug)?.name ?? 'Combo package';
-  const tier = getCustomTier(line.picks);
-  if (tier === 'elite') return 'Customized Package (Elite tier)';
-  if (tier === 'premium') return 'Customized Package (Premium tier)';
   return 'Customized Package';
 };
 
@@ -529,8 +549,7 @@ export const getLineSubtitle = (line: CartLine): string => {
     const combo = getCombo(line.slug);
     return combo ? combo.items.map((slug) => getAttar(slug)?.name ?? slug).join(', ') : '';
   }
-  const names = line.picks.map((slug) => getAttar(slug)?.name ?? slug).join(', ');
-  return getCustomTier(line.picks) === 'elite' ? `${names} + free premium tasbih` : names;
+  return line.picks.map((slug) => getAttar(slug)?.name ?? slug).join(', ');
 };
 
 export const getLineImage = (line: CartLine): MediaImage => {

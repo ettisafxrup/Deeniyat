@@ -1,4 +1,4 @@
-import { Gem, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Gem, Plus, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getFromPrice } from '../../data/catalog';
 import type { Attar } from '../../data/types';
@@ -80,6 +80,15 @@ export function ProductCard({ attar }: { attar: Attar }) {
         <p className="mt-1.5 text-[10.5px] uppercase tracking-[0.12em] text-olive">
           {attar.character}
         </p>
+
+        <Link
+          to={`/attar/${attar.slug}`}
+          onMouseEnter={() => prefetchRoute(`/attar/${attar.slug}`)}
+          onFocus={() => prefetchRoute(`/attar/${attar.slug}`)}
+          className="mt-1.5 inline-flex w-fit items-center gap-1 text-[11.5px] font-semibold text-forest underline decoration-brass/60 underline-offset-4 hover:decoration-forest"
+        >
+          Click to view details <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
 
         <div className="mt-3 flex items-center gap-2">
           <button

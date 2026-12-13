@@ -6,6 +6,10 @@ import { cn } from '../../lib/cn';
 import { formatBdt } from '../../lib/format';
 import { prefetchRoute } from '../../lib/prefetch';
 
+const AUTOPLAY_MS = 3500;
+// After someone swipes or taps, wait a little longer before moving on by itself.
+const RESUME_AFTER_MS = 8000;
+
 type HeroShowcaseProps = {
   items: Attar[];
 };
@@ -17,16 +21,33 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
+  const [paused, setPaused] = useState(false);
+  const [lastInteraction, setLastInteraction] = useState(0);
 
   const active = items[index];
   const total = items.length;
 
-  const goTo = (next: number, nextDirection: 1 | -1 = 1) => {
+  const goTo = (next: number, nextDirection: 1 | -1 = 1, byUser = true) => {
     const wrapped = (next + total) % total;
     if (wrapped === index) return;
+    if (byUser) setLastInteraction(Date.now());
     setDirection(nextDirection);
     setIndex(wrapped);
   };
+
+  // Moves to the next attar by itself, like an advert. Stops while the mouse is over it,
+  // while it has keyboard focus, and for people who prefer reduced motion.
+  useEffect(() => {
+    if (paused || total < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sinceUser = Date.now() - lastInteraction;
+    const delay = sinceUser < RESUME_AFTER_MS ? RESUME_AFTER_MS - sinceUser + AUTOPLAY_MS : AUTOPLAY_MS;
+    const timer = window.setTimeout(() => {
+      setDirection(1);
+      setIndex((current) => (current + 1) % total);
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [index, paused, total, lastInteraction]);
 
   useEffect(() => {
     const rail = railRef.current;
@@ -75,6 +96,11 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
       aria-roledescription="carousel"
       aria-label="Featured attars"
       className="relative mx-auto w-full min-w-0 max-w-[430px]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+      onTouchStart={() => setLastInteraction(Date.now())}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight') {
           event.preventDefault();
@@ -126,10 +152,7 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             />
 
-            <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3.5">
-              <span className="border border-paper/25 bg-forest-deep/55 px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-paper backdrop-blur-sm">
-                {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-              </span>
+            <div className="absolute inset-x-0 top-0 flex items-start justify-end p-3.5">
               <span className="border border-line bg-paper/95 px-2.5 py-1 text-[11px] font-semibold text-forest">
                 From {formatBdt(active.prices['3ml'])}
               </span>
@@ -147,7 +170,7 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
                   </p>
                 </div>
                 <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold text-brass-soft transition-transform group-hover:translate-x-0.5">
-                  View attar <ArrowRight className="h-3.5 w-3.5" />
+                  Click to view details <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </div>
             </div>
@@ -223,7 +246,7 @@ export function HeroShowcase({ items }: HeroShowcaseProps) {
       </p>
 
       <p className="mt-2 text-center text-[10px] tracking-wide text-ink-soft/65">
-        Pick a bottle to preview · open the photo to view the attar
+        Tap a bottle to preview · tap the photo to view details
       </p>
     </div>
   );

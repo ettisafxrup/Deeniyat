@@ -11,6 +11,7 @@ import {
   getCombo,
   getLineKey,
   getLineUnitPrice,
+  isValidCustomSet,
 } from '../../data/catalog';
 import type { Bottle, CartLine, Size } from '../../data/types';
 
@@ -60,7 +61,7 @@ const sanitizeLine = (value: unknown): CartLine | null => {
     const picks = line.picks.filter(
       (slug): slug is string => typeof slug === 'string' && Boolean(getAttar(slug)),
     );
-    if (picks.length !== 5) return null;
+    if (!isValidCustomSet(picks)) return null;
     return { kind: 'custom', picks, quantity };
   }
 

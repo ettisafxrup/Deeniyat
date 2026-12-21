@@ -52,7 +52,7 @@ export default function Shop() {
     <>
       <Seo
         title="Shop alcohol-free attars"
-        description={`Browse all ${attars.length} Deeniyat attars — fresh, woody, sweet, floral and traditional. 3ml and 6ml, roll-on or spray, delivered across Bangladesh.`}
+        description={`Browse all ${attars.length} Deeniyat attars — fresh, woody, sweet, floral and traditional. 3ml to 100ml, roll-on or spray, delivered across Bangladesh.`}
         path="/shop"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -77,7 +77,7 @@ export default function Shop() {
                 {activeFamilyLabel ? `${activeFamilyLabel} attars` : 'The complete collection.'}
               </h1>
               <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-                All alcohol-free, in 3ml and 6ml — classic roll-on or spray, whichever you prefer.
+                Pure perfume oils from 3ml to 100ml — classic roll-on or spray, whichever you prefer.
               </p>
             </div>
             <p className="shrink-0 pb-1 text-[12px] text-ink-soft/70">

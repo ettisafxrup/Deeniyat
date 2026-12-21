@@ -1,5 +1,9 @@
-export type Size = '3ml' | '6ml';
-export type Bottle = 'roll-on' | 'spray';
+export type SmallSize = '3ml' | '6ml';
+export type LargeSize = '15ml' | '30ml' | '50ml' | '100ml';
+export type Size = SmallSize | LargeSize;
+/** roll-on = oil in a roll-on; spray = the same oil in a spray; perfume = alcohol-based perfume spray. */
+export type Bottle = 'roll-on' | 'spray' | 'perfume';
+export type LargePrice = { rollOn: number; spray: number };
 export type Family = 'fresh' | 'woody' | 'sweet' | 'floral' | 'traditional' | 'spicy';
 export type Intensity = 1 | 2 | 3;
 /** 1 = light, 2 = moderate, 3 = strong. Used for longevity and projection. */
@@ -35,7 +39,12 @@ export type Attar = {
   /** Designer-inspired line. Elite attars also count as premium. */
   isElite?: boolean;
   image: MediaImage;
-  prices: Record<Size, number>;
+  /** Roll-on prices for the small sizes. A spray adds SPRAY_EXTRA. */
+  prices: Record<SmallSize, number>;
+  /** Roll-on and spray prices for 15–100 ml. A size without a price is sold on request (WhatsApp). */
+  largePrices?: Partial<Record<LargeSize, LargePrice>>;
+  /** Taka saved against the crossed-out price, per large size. Defaults to SAVINGS_STANDARD. */
+  largeSavings?: Record<LargeSize, number>;
 };
 
 export type ReadyComboSlug = 'regular' | 'premium' | 'elite';

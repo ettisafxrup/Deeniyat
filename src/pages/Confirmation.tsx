@@ -110,6 +110,12 @@ export default function Confirmation() {
                   <dt>Subtotal</dt>
                   <dd>{formatBdt(order.subtotal)}</dd>
                 </div>
+                {order.discount > 0 && (
+                  <div className="flex justify-between font-semibold text-forest">
+                    <dt>Promo {order.promoCode}</dt>
+                    <dd>−{formatBdt(order.discount)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between text-ink-soft">
                   <dt>Delivery · {order.deliveryName}</dt>
                   <dd>{order.deliveryCharge === 0 ? 'Free' : formatBdt(order.deliveryCharge)}</dd>

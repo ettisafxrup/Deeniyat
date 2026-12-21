@@ -28,8 +28,19 @@ var COLUMNS = [
   ['Payment status',  function (o) { return o.paymentStatus; }],
   ['bKash sender',    function (o) { return o.bkashSender; }],
   ['bKash TrxID',     function (o) { return o.trxId; }],
-  ['Note',            function (o) { return o.specialInstruction; }]
+  ['Note',            function (o) { return o.specialInstruction; }],
+  ['Promo code',      function (o) { return o.promoCode ? normalizePromo_(o.promoCode) : ''; }],
+  ['Discount (BDT)',  function (o) { return toNumber_(o.discount); }]
 ];
+
+/**
+ * Promo codes. Keep this list the same as src/data/promos.ts on the website.
+ * percent = % off the item subtotal (not delivery). until = last moment, Dhaka time.
+ */
+var PROMOS = {
+  'TUSHAR10': { percent: 10, until: '2026-12-31T23:59:59+06:00' }
+};
+var PROMO_GRACE_MS = 30 * 60 * 1000; // accept an order placed just before the deadline that arrives a little late
 
 // Keep these as plain text so a leading zero survives (01712345678 must not become 1712345678).
 var TEXT_COLUMNS = ['Phone', 'WhatsApp', 'bKash sender', 'bKash TrxID', 'Order ID'];
@@ -134,7 +145,17 @@ function validate_(o) {
   var total = toNumber_(o.grandTotal);
   if (subtotal <= 0 || subtotal > 100000) return 'Invalid subtotal.';
   if (ALLOWED_DELIVERY_CHARGES.indexOf(delivery) === -1) return 'Invalid delivery charge.';
-  if (total !== subtotal + delivery) return 'Total does not add up.';
+
+  var discount = toNumber_(o.discount);
+  if (o.promoCode) {
+    var promo = PROMOS[normalizePromo_(o.promoCode)];
+    if (!promo) return 'Invalid promo code.';
+    if (Date.now() > new Date(promo.until).getTime() + PROMO_GRACE_MS) return 'This promo code has expired.';
+    if (discount !== Math.round(subtotal * promo.percent / 100)) return 'Promo discount does not match.';
+  } else if (discount !== 0) {
+    return 'Discount without a promo code.';
+  }
+  if (total !== subtotal - discount + delivery) return 'Total does not add up.';
 
   if (!isText_(o.paymentMethod, 2, 40)) return 'Invalid payment method.';
   if (/bkash/i.test(o.paymentMethod)) {
@@ -148,6 +169,10 @@ function isText_(value, min, max) {
   if (typeof value !== 'string') return false;
   var v = value.trim();
   return v.length >= min && v.length <= max;
+}
+
+function normalizePromo_(value) {
+  return String(value || '').trim().toUpperCase().slice(0, 24);
 }
 
 function digits_(value) {
@@ -190,6 +215,16 @@ function getSheet_() {
     sheet.setFrozenRows(1);
     sheet.setColumnWidth(8, 260); // Address
     sheet.setColumnWidth(9, 320); // Items
+  } else {
+    // Older sheets: add any header that is missing at the end (e.g. Promo code, Discount).
+    var lastCol = sheet.getLastColumn();
+    var existing = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+    COLUMNS.forEach(function (col, i) {
+      if (i >= existing.length || existing[i] === '') {
+        sheet.getRange(1, i + 1).setValue(col[0])
+          .setFontWeight('bold').setBackground('#0f3a20').setFontColor('#ffffff');
+      }
+    });
   }
   return sheet;
 }

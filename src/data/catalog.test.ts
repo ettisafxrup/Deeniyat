@@ -14,6 +14,7 @@ import {
   getAttar,
   getCombo,
   getAttarPrice,
+  getCompareAtPrice,
   getCustomPrice,
   isValidCustomSet,
   getLineKey,
@@ -37,6 +38,9 @@ describe('catalog', () => {
     expect(getAttarPrice(salma, '3ml', 'roll-on')).toBe(70);
     expect(getAttarPrice(salma, '3ml', 'spray')).toBe(70 + SPRAY_EXTRA);
     expect(getAttarPrice(salma, '6ml', 'spray')).toBe(120 + SPRAY_EXTRA);
+    // Perfume spray is not sold in 3/6 ml.
+    expect(getAttarPrice(salma, '3ml', 'perfume')).toBeNull();
+    expect(getAttarPrice(salma, '15ml', 'roll-on')).toBe(320);
   });
 
   it('prices a custom set as base + a little extra per Premium and Elite pick', () => {
@@ -108,5 +112,67 @@ describe('catalog', () => {
         expect(existsSync(path), `missing ${file}`).toBe(true);
       }
     }
+  });
+});
+
+describe('large sizes', () => {
+  it('uses the partner price list and the perfume discount', () => {
+    const ahsas = getAttar('ahsas-al-arabian')!;
+    expect(getAttarPrice(ahsas, '15ml', 'roll-on')).toBe(430);
+    expect(getAttarPrice(ahsas, '15ml', 'spray')).toBe(450);
+    expect(getAttarPrice(ahsas, '15ml', 'perfume')).toBe(420);
+    expect(getAttarPrice(ahsas, '100ml', 'perfume')).toBe(2110 - 90);
+    const vampire = getAttar('vampire-blood')!;
+    expect(getAttarPrice(vampire, '50ml', 'perfume')).toBe(880 - 70);
+    const whiteOud = getAttar('white-oud')!;
+    expect(getAttarPrice(whiteOud, '30ml', 'perfume')).toBe(800 - 50);
+  });
+
+  it('gives the same prices to the attars marked "same" in the list', () => {
+    const same = [
+      ['creed', 'ahsas-al-arabian'],
+      ['green-irani-bakhoor', 'cool-water'],
+      ['ameer-al-oud', 'cool-water'],
+      ['dior-sauvage', 'white-oud'],
+      ['bleu-de-chanel', 'white-oud'],
+      ['jannatul-firdaus', 'cool-water'],
+      ['chocolate-musk', 'cool-water'],
+    ] as const;
+    for (const [a, b] of same) {
+      expect(getAttar(a)!.largePrices).toEqual(getAttar(b)!.largePrices);
+    }
+  });
+
+  it('keeps every large-size price above the smaller one', () => {
+    for (const attar of attars) {
+      const sizes = ['15ml', '30ml', '50ml', '100ml'] as const;
+      for (let i = 1; i < sizes.length; i += 1) {
+        const prev = getAttarPrice(attar, sizes[i - 1], 'roll-on');
+        const next = getAttarPrice(attar, sizes[i], 'roll-on');
+        if (prev !== null && next !== null) expect(next).toBeGreaterThan(prev);
+      }
+    }
+  });
+});
+
+describe('crossed-out prices', () => {
+  it('saves 100/150/250/400 normally and 150/250/400/500 on Cool Water', () => {
+    const ahsas = getAttar('ahsas-al-arabian')!;
+    expect(getCompareAtPrice(ahsas, '15ml', 'roll-on')).toBe(530);
+    expect(getCompareAtPrice(ahsas, '100ml', 'spray')).toBe(2110 + 400);
+    const coolWater = getAttar('cool-water')!;
+    expect(getCompareAtPrice(coolWater, '15ml', 'roll-on')).toBe(350 + 150);
+    expect(getCompareAtPrice(coolWater, '100ml', 'roll-on')).toBe(1290 + 500);
+    expect(getCompareAtPrice(ahsas, '3ml', 'roll-on')).toBeNull();
+  });
+  it('has Hawas Ice at the new prices', () => {
+    const hawas = getAttar('hawas-ice')!;
+    expect(getAttarPrice(hawas, '30ml', 'spray')).toBe(730);
+    expect(getAttarPrice(hawas, '100ml', 'roll-on')).toBe(1520);
+    // Every attar now has a price for every large size.
+    for (const attar of attars) expect(getAttarPrice(attar, '100ml', 'roll-on')).not.toBeNull();
+    const armani = getAttar('armani')!;
+    expect(getAttarPrice(armani, '15ml', 'roll-on')).toBe(350 - 10);
+    expect(getAttarPrice(armani, '100ml', 'spray')).toBe(1360 - 30);
   });
 });

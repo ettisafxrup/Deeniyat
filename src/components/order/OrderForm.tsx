@@ -15,8 +15,11 @@ import {
   DELIVERY_OPTIONS,
   PAYMENT_METHODS,
   SIZE_OPTIONS,
+  getAttar,
+  getAttarPrice,
   getLineImage,
   getLineKey,
+  getLineSaving,
   getLineSubtitle,
   getLineTitle,
   getLineUnitPrice,
@@ -28,6 +31,7 @@ import { saveLastOrder } from '../../features/order/lastOrder';
 import { whatsappOrderLink } from '../../features/order/message';
 import { buildOrder, getOrderSubtotal, type OrderRecord } from '../../features/order/payload';
 import { submitOrder } from '../../features/order/submitOrder';
+import { findPromo, promoDiscount, type AppliedPromo, type Promo } from '../../data/promos';
 import {
   orderFormSchema,
   type FieldErrors,
@@ -81,6 +85,9 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [company, setCompany] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [promo, setPromo] = useState<Promo | null>(null);
+  const [promoMessage, setPromoMessage] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
   const uid = useId();
 
@@ -88,10 +95,41 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
     () => (mode === 'cart' ? cartLines : line ? [line] : []),
     [mode, cartLines, line],
   );
+  const lineAttar = line?.kind === 'attar' ? getAttar(line.slug) : undefined;
   const subtotal = getOrderSubtotal(lines);
   const delivery =
     DELIVERY_OPTIONS.find((option) => option.id === values.deliveryArea) ?? DELIVERY_OPTIONS[0];
-  const grandTotal = subtotal + delivery.charge;
+  const appliedPromo: AppliedPromo | null = promo
+    ? { code: promo.code, percent: promo.percent, discount: promoDiscount(promo, subtotal) }
+    : null;
+  const discount = appliedPromo?.discount ?? 0;
+  const grandTotal = subtotal - discount + delivery.charge;
+
+  const applyPromo = () => {
+    if (!promoInput.trim()) {
+      setPromo(null);
+      setPromoMessage('');
+      return;
+    }
+    const found = findPromo(promoInput);
+    if (found === 'expired') {
+      setPromo(null);
+      setPromoMessage('This code has expired. (কোডটির মেয়াদ শেষ)');
+    } else if (!found) {
+      setPromo(null);
+      setPromoMessage('This code is not valid. (কোডটি সঠিক নয়)');
+    } else {
+      setPromo(found);
+      setPromoInput(found.code);
+      setPromoMessage('');
+    }
+  };
+
+  const removePromo = () => {
+    setPromo(null);
+    setPromoInput('');
+    setPromoMessage('');
+  };
   const isPickup = Boolean(delivery.isPickup);
   const isBkash = values.paymentMethod === 'bkash';
 
@@ -157,7 +195,15 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
       return;
     }
 
-    const built = buildOrder(parsed.data, lines);
+    // Re-check the code at the moment of ordering (it may have expired while the page was open).
+    const livePromo = promo && findPromo(promo.code);
+    if (promo && (!livePromo || livePromo === 'expired')) {
+      removePromo();
+      setFormError('Your promo code has expired, so the discount was removed. Please check the total and order again.');
+      return;
+    }
+
+    const built = buildOrder(parsed.data, lines, promo);
 
     // Honeypot: real customers never fill this in.
     if (company.trim()) {
@@ -242,9 +288,17 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                           {getLineSubtitle(currentLine)}
                         </p>
                       </div>
-                      <p className="shrink-0 text-[13px] font-semibold text-forest">
-                        {formatBdt(getLineUnitPrice(currentLine) * currentLine.quantity)}
-                      </p>
+                      <div className="shrink-0 text-right">
+                        <p className="text-[13px] font-semibold text-forest">
+                          {formatBdt(getLineUnitPrice(currentLine) * currentLine.quantity)}
+                        </p>
+                        {(() => {
+                          const saved = getLineSaving(currentLine);
+                          return saved > 0 ? (
+                            <p className="text-[10.5px] font-semibold text-brass-ink">Saves ৳{saved}</p>
+                          ) : null;
+                        })()}
+                      </div>
                     </div>
 
                     {mode === 'single' && line && (
@@ -253,13 +307,23 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                           <>
                             <OptionGroup
                               label="Size"
-                              options={SIZE_OPTIONS}
+                              options={SIZE_OPTIONS.map((option) => ({
+                                ...option,
+                                disabled: !lineAttar || getAttarPrice(lineAttar, option.id, 'roll-on') === null,
+                              }))}
                               value={line.size}
-                              onChange={(size) => setLine({ ...line, size })}
+                              onChange={(size) => {
+                                // Keep the bottle if it exists in the new size, otherwise fall back to roll-on.
+                                const keep = lineAttar && getAttarPrice(lineAttar, size, line.bottle) !== null;
+                                setLine({ ...line, size, bottle: keep ? line.bottle : 'roll-on' });
+                              }}
                             />
                             <OptionGroup
                               label="Bottle"
-                              options={BOTTLE_OPTIONS}
+                              options={BOTTLE_OPTIONS.map((option) => ({
+                                ...option,
+                                disabled: !lineAttar || getAttarPrice(lineAttar, line.size, option.id) === null,
+                              }))}
                               value={line.bottle}
                               onChange={(bottle) => setLine({ ...line, bottle })}
                             />
@@ -640,11 +704,62 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
             : 'border-t border-line px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-6',
         )}
       >
+        <div className="mb-3">
+          <label htmlFor={`${uid}-promo`} className="text-[11px] font-semibold uppercase tracking-[0.12em] text-olive">
+            Promo code <span lang="bn" className="ml-1 font-normal normal-case tracking-normal text-ink-soft/65">প্রোমো কোড</span>
+          </label>
+          {appliedPromo ? (
+            <div className="mt-1.5 flex items-center justify-between gap-2 rounded-[2px] border border-forest/40 bg-paper-2/60 px-3 py-2 text-[12px]">
+              <span className="font-semibold text-forest">
+                {appliedPromo.code} applied — {appliedPromo.percent}% off
+              </span>
+              <button type="button" onClick={removePromo} className="text-ink-soft underline underline-offset-2 hover:text-forest">
+                Remove
+              </button>
+            </div>
+          ) : (
+            <div className="mt-1.5 flex gap-2">
+              <input
+                id={`${uid}-promo`}
+                name="promoCode"
+                value={promoInput}
+                onChange={(event) => {
+                  setPromoInput(event.target.value);
+                  if (promoMessage) setPromoMessage('');
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    applyPromo();
+                  }
+                }}
+                maxLength={24}
+                autoComplete="off"
+                autoCapitalize="characters"
+                placeholder="Enter code"
+                className="field min-w-0 flex-1 uppercase"
+              />
+              <button type="button" onClick={applyPromo} className="btn btn-secondary shrink-0">
+                Apply
+              </button>
+            </div>
+          )}
+          {promoMessage && <p className="field-error mt-1">{promoMessage}</p>}
+        </div>
+
         <div className="mb-3 space-y-1 text-[12px]">
           <div className="flex justify-between text-ink-soft">
             <span>Subtotal</span>
             <span>{formatBdt(subtotal)}</span>
           </div>
+          {appliedPromo && (
+            <div className="flex justify-between font-semibold text-forest">
+              <span>
+                Promo {appliedPromo.code} · {appliedPromo.percent}% off
+              </span>
+              <span>−{formatBdt(appliedPromo.discount)}</span>
+            </div>
+          )}
           <div className="flex justify-between text-ink-soft">
             <span>Delivery · {delivery.label}</span>
             <span>{delivery.charge === 0 ? 'Free' : formatBdt(delivery.charge)}</span>

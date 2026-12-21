@@ -34,7 +34,7 @@ import { whatsappContactLink } from '../features/order/message';
 const ATTAR_NAMES = attars.map((attar) => attar.name);
 
 const promises = [
-  { icon: Droplets, title: 'Alcohol-free', text: 'Pure attar oils' },
+  { icon: Droplets, title: 'Pure perfume oil', text: 'Alcohol-free oils' },
   { icon: ShieldCheck, title: 'Halal-conscious', text: 'Honest ingredients' },
   { icon: Truck, title: 'Across Bangladesh', text: 'COD or bKash' },
   { icon: MapPin, title: 'Campus pickup', text: 'Free at BUET & KUET' },
@@ -52,7 +52,7 @@ export default function Home() {
     <>
       <Seo
         title="Alcohol-free attar in Bangladesh"
-        description={`Shop ${attars.length} alcohol-free attar oils in 3ml and 6ml, roll-on or spray. Cash on delivery or bKash across Bangladesh, with free pickup at BUET and KUET.`}
+        description={`Shop ${attars.length} pure perfume oils from 3ml to 100ml — roll-on, oil spray or perfume spray. Cash on delivery or bKash across Bangladesh, with free pickup at BUET and KUET.`}
         path="/"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -85,7 +85,7 @@ export default function Home() {
               className="fade-up mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-base"
               style={{ animationDelay: '140ms' }}
             >
-              {attars.length} attar oils in 3ml and 6ml, roll-on or spray. We deliver across Bangladesh —
+              {attars.length} pure perfume oils, 3ml to 100ml, roll-on or spray. We deliver across Bangladesh —
               cash on delivery, bKash, or free pickup at BUET and KUET.
             </p>
             <p
@@ -139,7 +139,7 @@ export default function Home() {
             <SectionHeading
               eyebrow={`The collection · all ${attars.length} attars, A–Z`}
               title="Find your character."
-              intro="From clean aquatics to deep oud. Every attar comes in 3ml and 6ml, as a roll-on or a spray."
+              intro="From clean aquatics to deep oud. Every attar comes from 3ml up to 100ml, as a roll-on or a spray."
             />
             <Link to="/shop" className="link-arrow mb-1">
               Open the shop <ArrowRight className="h-4 w-4" />
@@ -316,14 +316,14 @@ export default function Home() {
           <Reveal>
             <p className="eyebrow">Beyond the catalogue</p>
             <h2 className="mt-3 max-w-[15ch] text-[clamp(2.2rem,4.5vw,3.6rem)] leading-[1] text-forest">
-              Looking for a 30ml bottle?
+              Need another amount or scent?
             </h2>
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-soft">
-              We take requests for any attar or perfume in 30ml and above. Message us with the
-              fragrance name and we will confirm availability and price.
+              Most attars now come in 15, 30, 50 and 100 ml right on the page. For any other
+              amount, or a scent that is not listed, message us and we will confirm the price.
             </p>
             <a
-              href={whatsappContactLink('আসসালামু আলাইকুম, আমি একটি ৩০ মিলি বা বড় সাইজের আতর সম্পর্কে জানতে চাই।')}
+              href={whatsappContactLink('আসসালামু আলাইকুম, আমি অন্য পরিমাণে বা অন্য একটি আতর নিতে চাই।')}
               target="_blank"
               rel="noreferrer"
               className="btn btn-primary mt-6"

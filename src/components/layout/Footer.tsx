@@ -29,7 +29,7 @@ export function Footer() {
           <div>
             <Logo inverse variant="full" />
             <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-paper/65">
-              Alcohol-free attar oils in 3ml and 6ml, made for everyday wear. Packed by us and
+              Pure perfume oils from 3ml to 100ml, made for everyday wear. Packed by us and
               delivered across Bangladesh.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">

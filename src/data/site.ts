@@ -3,7 +3,7 @@ export const SITE = {
   legalName: 'Deeniyat',
   tagline: 'Pure attar, pure intention.',
   description:
-    'Alcohol-free attar oils in 3ml and 6ml, made for everyday wear. Delivered across Bangladesh with cash on delivery, bKash or free campus pickup at BUET and KUET.',
+    'Pure perfume oils from 3ml to 100ml — alcohol-free roll-on and oil spray — made for everyday wear. Delivered across Bangladesh with cash on delivery, bKash or free campus pickup at BUET and KUET.',
   url: 'https://www.deeniyatfrag.com',
   locale: 'en_BD',
   country: 'Bangladesh',
@@ -77,7 +77,7 @@ export const STORY = {
   values: [
     {
       title: 'Purity first',
-      text: 'Alcohol-free attar oils, stored and packed with care. We only sell what we would wear ourselves.',
+      text: 'Pure perfume oils, stored and packed with care. We only sell what we would wear ourselves.',
     },
     {
       title: 'Honest pricing',
@@ -94,12 +94,12 @@ export const FAQ = [
   {
     question: 'Is Deeniyat attar alcohol-free?',
     answer:
-      'Yes. We sell alcohol-free attar oils. If you have a specific sensitivity or ingredient question, message us on WhatsApp before ordering and we will help.',
+      'Our roll-on and oil spray are pure perfume oil with no alcohol. The perfume spray option (15ml and up) does contain alcohol, and it is clearly marked. If you have a specific sensitivity or ingredient question, message us on WhatsApp before ordering and we will help.',
   },
   {
     question: 'What is the difference between roll-on and spray?',
     answer:
-      'Roll-on is the classic attar bottle and is included in the listed price. A spray bottle is the same oil in a spray format and adds ৳30.',
+      'Roll-on is the classic oil bottle and the default. Spray comes two ways: oil, for better projection and durability, or perfume, for finer droplets (contains alcohol, 15ml and up). In 3ml and 6ml a spray adds ৳30; for 15–100ml see the price on each attar page.',
   },
   {
     question: 'How long does an attar last?',
@@ -122,9 +122,9 @@ export const FAQ = [
       'No. There is no account, password or app. Tap Buy now, fill in your name, phone and address, and place the order. We confirm it on WhatsApp.',
   },
   {
-    question: 'Can I order a 30ml bottle or a scent that is not listed?',
+    question: 'Can I order another amount or a scent that is not listed?',
     answer:
-      'Yes. We take requests for any attar or perfume in 30ml and above. Message us on WhatsApp with the fragrance name and we will confirm availability and price.',
+      'Yes. Most attars come in 3, 6, 15, 30, 50 and 100 ml on their page. For any other amount (choose "Other" in the size picker) or a scent that is not listed, message us on WhatsApp and we will confirm availability and price.',
   },
   {
     question: 'What if my parcel arrives damaged?',

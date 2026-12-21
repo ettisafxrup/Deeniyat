@@ -5,9 +5,12 @@ import type {
   Combo,
   DeliveryOption,
   Family,
+  LargePrice,
+  LargeSize,
   Level,
   MediaImage,
   Size,
+  SmallSize,
 } from './types';
 
 const attarImage = (slug: string, alt: string, portrait = false): MediaImage => ({
@@ -47,15 +50,84 @@ export const CUSTOM_SLOTS = 5;
 export const CUSTOM_MAX_PRICE =
   CUSTOM_BASE_PRICE + CUSTOM_MAX_ELITE * CUSTOM_ELITE_EXTRA + (CUSTOM_SLOTS - CUSTOM_MAX_ELITE) * CUSTOM_PREMIUM_EXTRA;
 
-export const SIZE_OPTIONS: { id: Size; label: string }[] = [
-  { id: '3ml', label: '3 ml' },
-  { id: '6ml', label: '6 ml' },
+export const SMALL_SIZES: SmallSize[] = ['3ml', '6ml'];
+export const LARGE_SIZES: LargeSize[] = ['15ml', '30ml', '50ml', '100ml'];
+export const ALL_SIZES: Size[] = [...SMALL_SIZES, ...LARGE_SIZES];
+
+export const SIZE_OPTIONS: { id: Size; label: string }[] = ALL_SIZES.map((id) => ({
+  id,
+  label: id.replace('ml', ' ml'),
+}));
+
+/** The alcohol-based perfume spray costs this much less than the oil spray, per size. */
+export const PERFUME_DISCOUNT: Record<LargeSize, number> = {
+  '15ml': 30,
+  '30ml': 50,
+  '50ml': 70,
+  '100ml': 90,
+};
+
+export const BOTTLE_LABELS: Record<Bottle, string> = {
+  'roll-on': 'Roll-on',
+  spray: 'Spray · oil',
+  perfume: 'Spray · perfume (contains alcohol)',
+};
+
+export const SPRAY_TYPE_COPY = {
+  spray: {
+    label: 'Oil',
+    hint: 'For better projection and durability, with moderate quality of spray droplets.',
+  },
+  perfume: {
+    label: 'Perfume',
+    hint: 'For fine spray droplets, with comparatively moderate projection and durability. Contains alcohol.',
+  },
+} as const;
+
+export const BOTTLE_OPTIONS: { id: Bottle; label: string; hint: string }[] = [
+  { id: 'roll-on', label: 'Roll-on', hint: 'Classic oil bottle' },
+  { id: 'spray', label: 'Spray · oil', hint: 'Same oil, in a spray' },
+  { id: 'perfume', label: 'Spray · perfume', hint: 'Contains alcohol · 15 ml and up' },
 ];
 
-export const BOTTLE_OPTIONS: { id: Bottle; label: string; hint: string; extra: number }[] = [
-  { id: 'roll-on', label: 'Roll-on', hint: 'Classic attar bottle', extra: 0 },
-  { id: 'spray', label: 'Spray', hint: `+৳${SPRAY_EXTRA}`, extra: SPRAY_EXTRA },
-];
+const isLargeSize = (size: Size): size is LargeSize => (LARGE_SIZES as string[]).includes(size);
+
+// Price tables for 15–100 ml, roll-on / spray (oil)
+const large = (
+  r15: number, s15: number, r30: number, s30: number,
+  r50: number, s50: number, r100: number, s100: number,
+): Record<LargeSize, LargePrice> => ({
+  '15ml': { rollOn: r15, spray: s15 },
+  '30ml': { rollOn: r30, spray: s30 },
+  '50ml': { rollOn: r50, spray: s50 },
+  '100ml': { rollOn: r100, spray: s100 },
+});
+
+const PRICE_AHSAS = large(430, 450, 750, 810, 1180, 1240, 2040, 2110);
+const PRICE_KHAMRAH = large(450, 470, 800, 860, 1230, 1290, 2090, 2160);
+const PRICE_COOL_WATER = large(350, 370, 600, 660, 930, 990, 1290, 1360);
+const PRICE_WHITE_OUD = large(400, 420, 730, 800, 1030, 1090, 1720, 1790);
+const PRICE_VAMPIRE = large(370, 390, 610, 670, 820, 880, 1340, 1410);
+// Armani: a little under Cool Water (−10 / −15 / −20 / −30, more off the bigger the bottle).
+const PRICE_ARMANI = large(340, 360, 585, 645, 910, 970, 1260, 1330);
+const PRICE_HAWAS = large(370, 390, 670, 730, 910, 970, 1520, 1590);
+// Our own pricing for the gentle, everyday scents (set by us, not the supplier list).
+const PRICE_SALMA = large(320, 340, 550, 610, 850, 910, 1190, 1260);
+const PRICE_KASTURI = large(340, 360, 580, 640, 890, 950, 1250, 1320);
+
+/** How much a 15–100 ml bottle "saves" against the crossed-out price. */
+export const SAVINGS_STANDARD: Record<LargeSize, number> = {
+  '15ml': 100,
+  '30ml': 150,
+  '50ml': 250,
+  '100ml': 400,
+};
+export const SAVINGS_BIG: Record<LargeSize, number> = {
+  '15ml': 150,
+  '30ml': 250,
+  '50ml': 400,
+  '100ml': 500,
+};
 
 export const FAMILIES: { id: Family | 'all'; label: string }[] = [
   { id: 'all', label: 'All attars' },
@@ -106,6 +178,7 @@ const attarList: Attar[] = [
     isPremium: true,
     image: attarImage('vampire-blood', 'Vampire Blood attar bottle with a dark red fragrance and rose petals'),
     prices: { '3ml': 100, '6ml': 180 },
+    largePrices: PRICE_VAMPIRE,
   },
   {
     slug: 'chocolate-musk',
@@ -122,6 +195,7 @@ const attarList: Attar[] = [
     isPremium: false,
     image: attarImage('chocolate-musk', 'Chocolate Musk attar bottle beside cocoa and vanilla'),
     prices: { '3ml': 80, '6ml': 140 },
+    largePrices: PRICE_COOL_WATER,
   },
   {
     slug: 'ahsas-al-arabian',
@@ -142,6 +216,7 @@ const attarList: Attar[] = [
       true,
     ),
     prices: { '3ml': 110, '6ml': 200 },
+    largePrices: PRICE_AHSAS,
   },
   {
     slug: 'green-irani-bakhoor',
@@ -162,6 +237,7 @@ const attarList: Attar[] = [
       true,
     ),
     prices: { '3ml': 80, '6ml': 140 },
+    largePrices: PRICE_COOL_WATER,
   },
   {
     slug: 'cool-water',
@@ -178,6 +254,8 @@ const attarList: Attar[] = [
     isPremium: true,
     image: attarImage('cool-water', 'Cool Water attar bottle with blue fragrance and water splashes'),
     prices: { '3ml': 100, '6ml': 180 },
+    largePrices: PRICE_COOL_WATER,
+    largeSavings: SAVINGS_BIG,
   },
   {
     slug: 'ameer-al-oud',
@@ -194,6 +272,7 @@ const attarList: Attar[] = [
     isPremium: true,
     image: attarImage('ameer-al-oud', 'Ameer Al Oud attar bottle with oud wood and brass lantern'),
     prices: { '3ml': 100, '6ml': 180 },
+    largePrices: PRICE_COOL_WATER,
   },
   {
     slug: 'white-oud',
@@ -210,6 +289,7 @@ const attarList: Attar[] = [
     isPremium: true,
     image: attarImage('white-oud', 'White Oud attar bottle with white flowers and oud wood'),
     prices: { '3ml': 100, '6ml': 180 },
+    largePrices: PRICE_WHITE_OUD,
   },
   {
     slug: 'green-musk',
@@ -226,6 +306,8 @@ const attarList: Attar[] = [
     isPremium: true,
     image: attarImage('green-musk', 'Green Musk attar bottle with green fragrance and white flowers'),
     prices: { '3ml': 90, '6ml': 160 },
+    largePrices: PRICE_KASTURI,
+    largeSavings: SAVINGS_BIG,
   },
   {
     slug: 'salma',
@@ -242,6 +324,8 @@ const attarList: Attar[] = [
     isPremium: false,
     image: attarImage('salma', 'Salma attar bottle with amber fragrance and white roses', true),
     prices: { '3ml': 70, '6ml': 120 },
+    largePrices: PRICE_SALMA,
+    largeSavings: SAVINGS_BIG,
   },
   {
     slug: 'jannatul-firdaus',
@@ -258,6 +342,8 @@ const attarList: Attar[] = [
     isPremium: false,
     image: attarImage('jannatul-firdaus', 'Jannatul Firdaus attar bottle with deep green fragrance'),
     prices: { '3ml': 80, '6ml': 140 },
+    largePrices: PRICE_COOL_WATER,
+    largeSavings: SAVINGS_BIG,
   },
   {
     slug: 'armani',
@@ -274,6 +360,7 @@ const attarList: Attar[] = [
     isPremium: false,
     image: attarImage('armani', 'Armani attar bottle with golden fragrance and Arabian lantern'),
     prices: { '3ml': 80, '6ml': 140 },
+    largePrices: PRICE_ARMANI,
   },
   {
     slug: 'lattafa-khamrah',
@@ -291,6 +378,7 @@ const attarList: Attar[] = [
     isElite: true,
     image: attarImage('lattafa-khamrah', 'Lattafa Khamrah attar bottle with amber fragrance, dates and cinnamon'),
     prices: { '3ml': 120, '6ml': 220 },
+    largePrices: PRICE_KHAMRAH,
   },
   {
     slug: 'dior-sauvage',
@@ -308,6 +396,7 @@ const attarList: Attar[] = [
     isElite: true,
     image: attarImage('dior-sauvage', 'Dior Sauvage attar bottle with golden fragrance beside dark stones and mint'),
     prices: { '3ml': 100, '6ml': 180 },
+    largePrices: PRICE_WHITE_OUD,
   },
   {
     slug: 'bleu-de-chanel',
@@ -325,6 +414,7 @@ const attarList: Attar[] = [
     isElite: true,
     image: attarImage('bleu-de-chanel', 'Bleu de Chanel attar bottle with golden fragrance on blue velvet and wood'),
     prices: { '3ml': 100, '6ml': 180 },
+    largePrices: PRICE_WHITE_OUD,
   },
   {
     slug: 'creed',
@@ -342,6 +432,7 @@ const attarList: Attar[] = [
     isElite: true,
     image: attarImage('creed', 'Creed attar bottle with golden fragrance on marble with white flowers'),
     prices: { '3ml': 110, '6ml': 200 },
+    largePrices: PRICE_AHSAS,
   },
   {
     slug: 'hawas-ice',
@@ -359,6 +450,7 @@ const attarList: Attar[] = [
     isElite: true,
     image: attarImage('hawas-ice', 'Hawas Ice attar bottle with golden fragrance among ice cubes and mint'),
     prices: { '3ml': 100, '6ml': 180 },
+    largePrices: PRICE_HAWAS,
   },
 ];
 
@@ -467,8 +559,48 @@ export const getAttar = (slug: string): Attar | undefined =>
 export const getCombo = (slug: string): Combo | undefined =>
   combos.find((combo) => combo.slug === slug);
 
-export const getAttarPrice = (attar: Attar, size: Size, bottle: Bottle): number =>
-  attar.prices[size] + (bottle === 'spray' ? SPRAY_EXTRA : 0);
+/**
+ * Price of one bottle, or null when that combination is not sold online
+ * (perfume spray in 3/6 ml, or a large size whose price we haven't set yet).
+ */
+export const getAttarPrice = (attar: Attar, size: Size, bottle: Bottle): number | null => {
+  if (!isLargeSize(size)) {
+    if (bottle === 'perfume') return null;
+    return attar.prices[size] + (bottle === 'spray' ? SPRAY_EXTRA : 0);
+  }
+  const entry = attar.largePrices?.[size];
+  if (!entry) return null;
+  if (bottle === 'roll-on') return entry.rollOn;
+  if (bottle === 'spray') return entry.spray;
+  return entry.spray - PERFUME_DISCOUNT[size];
+};
+
+/** The crossed-out "regular" price for 15–100 ml, or null when there is none. */
+export const getCompareAtPrice = (attar: Attar, size: Size, bottle: Bottle): number | null => {
+  if (!isLargeSize(size)) return null;
+  const price = getAttarPrice(attar, size, bottle);
+  if (price === null) return null;
+  return price + (attar.largeSavings ?? SAVINGS_STANDARD)[size];
+};
+
+/** Taka saved on a cart line against the crossed-out price (0 when none). */
+export const getLineSaving = (line: CartLine): number => {
+  if (line.kind !== 'attar') return 0;
+  const attar = getAttar(line.slug);
+  if (!attar) return 0;
+  const price = getAttarPrice(attar, line.size, line.bottle);
+  const compare = getCompareAtPrice(attar, line.size, line.bottle);
+  return price !== null && compare !== null ? (compare - price) * line.quantity : 0;
+};
+
+export const isSizeAvailable = (attar: Attar, size: Size): boolean =>
+  getAttarPrice(attar, size, 'roll-on') !== null;
+
+export const isLargeSizeKey = isLargeSize;
+
+/** Highest price an attar is sold for online (largest available size as an oil spray). */
+export const getTopPrice = (attar: Attar): number =>
+  Math.max(...ALL_SIZES.map((size) => getAttarPrice(attar, size, 'spray') ?? 0));
 
 export const getFromPrice = (attar: Attar): number => Math.min(...Object.values(attar.prices));
 
@@ -529,7 +661,7 @@ export const getLineKey = (line: CartLine): string => {
 export const getLineUnitPrice = (line: CartLine): number => {
   if (line.kind === 'attar') {
     const attar = getAttar(line.slug);
-    return attar ? getAttarPrice(attar, line.size, line.bottle) : 0;
+    return attar ? (getAttarPrice(attar, line.size, line.bottle) ?? 0) : 0;
   }
   if (line.kind === 'combo') return getCombo(line.slug)?.price ?? 0;
   return getCustomPrice(line.picks);
@@ -543,7 +675,7 @@ export const getLineTitle = (line: CartLine): string => {
 
 export const getLineSubtitle = (line: CartLine): string => {
   if (line.kind === 'attar') {
-    return `${line.size} · ${line.bottle === 'spray' ? 'Spray bottle' : 'Roll-on'}`;
+    return `${line.size} · ${BOTTLE_LABELS[line.bottle]}`;
   }
   if (line.kind === 'combo') {
     const combo = getCombo(line.slug);

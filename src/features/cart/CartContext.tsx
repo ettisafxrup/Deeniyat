@@ -7,7 +7,9 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  ALL_SIZES,
   getAttar,
+  getAttarPrice,
   getCombo,
   getLineKey,
   getLineUnitPrice,
@@ -33,8 +35,10 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const isSize = (value: unknown): value is Size => value === '3ml' || value === '6ml';
-const isBottle = (value: unknown): value is Bottle => value === 'roll-on' || value === 'spray';
+const isSize = (value: unknown): value is Size =>
+  typeof value === 'string' && (ALL_SIZES as string[]).includes(value);
+const isBottle = (value: unknown): value is Bottle =>
+  value === 'roll-on' || value === 'spray' || value === 'perfume';
 
 const sanitizeLine = (value: unknown): CartLine | null => {
   if (!value || typeof value !== 'object') return null;
@@ -45,8 +49,11 @@ const sanitizeLine = (value: unknown): CartLine | null => {
   );
 
   if (line.kind === 'attar') {
-    if (typeof line.slug !== 'string' || !getAttar(line.slug)) return null;
-    if (!isSize(line.size) || !isBottle(line.bottle)) return null;
+    if (typeof line.slug !== 'string') return null;
+    const attar = getAttar(line.slug);
+    if (!attar || !isSize(line.size) || !isBottle(line.bottle)) return null;
+    // Drop lines whose size/bottle is no longer sold online (e.g. a price was removed).
+    if (getAttarPrice(attar, line.size, line.bottle) === null) return null;
     return { kind: 'attar', slug: line.slug, size: line.size, bottle: line.bottle, quantity };
   }
 

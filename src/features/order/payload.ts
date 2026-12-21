@@ -4,6 +4,7 @@ import {
   getLineTitle,
   getLineUnitPrice,
 } from '../../data/catalog';
+import { promoDiscount, type Promo } from '../../data/promos';
 import type { CartLine } from '../../data/types';
 import { formatBdtLong, formatDate } from '../../lib/format';
 import { makeOrderId } from '../../lib/ids';
@@ -20,6 +21,8 @@ export type OrderRecord = {
   deliveryCharge: number;
   lines: string[];
   subtotal: number;
+  promoCode: string;
+  discount: number;
   total: number;
   paymentMethod: 'Cash on Delivery' | 'bKash';
   paymentStatus: string;
@@ -39,6 +42,8 @@ export type OrderPayload = {
   deliveryCharge: number;
   items: string;
   subtotal: number;
+  promoCode: string;
+  discount: number;
   grandTotal: number;
   paymentMethod: string;
   paymentStatus: string;
@@ -60,7 +65,11 @@ export const getOrderLineText = (line: CartLine): string =>
 export const getOrderSubtotal = (lines: CartLine[]): number =>
   lines.reduce((sum, line) => sum + getLineUnitPrice(line) * line.quantity, 0);
 
-export const buildOrder = (values: OrderFormValues, lines: CartLine[]): BuiltOrder => {
+export const buildOrder = (
+  values: OrderFormValues,
+  lines: CartLine[],
+  promo: Promo | null = null,
+): BuiltOrder => {
   const delivery =
     DELIVERY_OPTIONS.find((option) => option.id === values.deliveryArea) ??
     DELIVERY_OPTIONS[0];
@@ -69,7 +78,8 @@ export const buildOrder = (values: OrderFormValues, lines: CartLine[]): BuiltOrd
   const whatsappLink = whatsapp ? `https://wa.me/${whatsapp.intl}` : '';
   const bkashSender = values.bkashSender ? normalizeBdPhone(values.bkashSender) : null;
   const subtotal = getOrderSubtotal(lines);
-  const total = subtotal + delivery.charge;
+  const discount = promo ? promoDiscount(promo, subtotal) : 0;
+  const total = subtotal - discount + delivery.charge;
   const orderId = makeOrderId();
   const itemLines = lines.map(getOrderLineText);
   const isBkash = values.paymentMethod === 'bkash';
@@ -84,6 +94,8 @@ export const buildOrder = (values: OrderFormValues, lines: CartLine[]): BuiltOrd
     deliveryCharge: delivery.charge,
     lines: itemLines,
     subtotal,
+    promoCode: promo?.code ?? '',
+    discount,
     total,
     paymentMethod: isBkash ? 'bKash' : 'Cash on Delivery',
     paymentStatus: isBkash ? 'bKash — verify TrxID' : 'Cash on Delivery',
@@ -103,6 +115,8 @@ export const buildOrder = (values: OrderFormValues, lines: CartLine[]): BuiltOrd
     deliveryCharge: record.deliveryCharge,
     items: record.lines.join(' | '),
     subtotal: record.subtotal,
+    promoCode: record.promoCode,
+    discount: record.discount,
     grandTotal: record.total,
     paymentMethod: record.paymentMethod,
     paymentStatus: record.paymentStatus,

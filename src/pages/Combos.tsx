@@ -138,7 +138,7 @@ export default function Combos() {
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {[
             { icon: Gift, title: 'Gift-ready', text: 'Each set comes in a box with a free tasbih.' },
-            { icon: Sparkles, title: 'Real attar oil', text: 'Alcohol-free oils — not alcohol-based perfume.' },
+            { icon: Sparkles, title: 'Pure perfume oil', text: 'Alcohol-free oils in every box.' },
             { icon: MessageCircle, title: 'Personal help', text: 'Not sure which set to pick? Message us on WhatsApp.' },
           ].map(({ icon: Icon, title, text }, index) => (
             <Reveal key={title} delay={index * 80}>

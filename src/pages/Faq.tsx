@@ -22,7 +22,7 @@ export default function Faq() {
     <>
       <Seo
         title="Frequently asked questions"
-        description="Answers about alcohol-free attar, sizes, delivery charges, bKash, returns, 30ml requests and ordering without an account."
+        description="Answers about alcohol-free attar, sizes, delivery charges, bKash, returns, bottle sizes and ordering without an account."
         path="/faq"
         jsonLd={faqJsonLd}
       />

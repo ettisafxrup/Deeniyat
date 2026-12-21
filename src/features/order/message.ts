@@ -16,6 +16,7 @@ export const buildWhatsAppMessage = (order: OrderRecord): string => {
     `ডেলিভারি: ${order.deliveryName}`,
     ...order.lines.map((line) => `• ${line}`),
     `সাবটোটাল: ${order.subtotal} BDT`,
+    order.discount ? `প্রোমো কোড ${order.promoCode}: −${order.discount} BDT` : '',
     `ডেলিভারি চার্জ: ${order.deliveryCharge} BDT`,
     `সর্বমোট: ${order.total} BDT`,
     `পেমেন্ট: ${payment}`,

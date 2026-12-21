@@ -68,26 +68,26 @@ export const PERFUME_DISCOUNT: Record<LargeSize, number> = {
 };
 
 export const BOTTLE_LABELS: Record<Bottle, string> = {
-  'roll-on': 'Roll-on',
-  spray: 'Spray · oil',
-  perfume: 'Spray · perfume (contains alcohol)',
+  'roll-on': 'Roll-on · raw oil',
+  spray: 'Spray · raw oil (no alcohol)',
+  perfume: 'Spray · perfume (with alcohol)',
 };
 
 export const SPRAY_TYPE_COPY = {
   spray: {
-    label: 'Oil',
+    label: 'Raw oil · no alcohol',
     hint: 'For better projection and durability, with moderate quality of spray droplets.',
   },
   perfume: {
-    label: 'Perfume',
-    hint: 'For fine spray droplets, with comparatively moderate projection and durability. Contains alcohol.',
+    label: 'Perfume · with alcohol',
+    hint: 'For fine spray droplets, with comparatively moderate projection and durability.',
   },
 } as const;
 
 export const BOTTLE_OPTIONS: { id: Bottle; label: string; hint: string }[] = [
-  { id: 'roll-on', label: 'Roll-on', hint: 'Classic oil bottle' },
-  { id: 'spray', label: 'Spray · oil', hint: 'Same oil, in a spray' },
-  { id: 'perfume', label: 'Spray · perfume', hint: 'Contains alcohol · 15 ml and up' },
+  { id: 'roll-on', label: 'Roll-on', hint: 'Raw oil · no alcohol' },
+  { id: 'spray', label: 'Spray · raw oil', hint: 'No alcohol' },
+  { id: 'perfume', label: 'Spray · perfume', hint: 'With alcohol · 15 ml and up' },
 ];
 
 const isLargeSize = (size: Size): size is LargeSize => (LARGE_SIZES as string[]).includes(size);
@@ -115,19 +115,6 @@ const PRICE_HAWAS = large(370, 390, 670, 730, 910, 970, 1520, 1590);
 const PRICE_SALMA = large(320, 340, 550, 610, 850, 910, 1190, 1260);
 const PRICE_KASTURI = large(340, 360, 580, 640, 890, 950, 1250, 1320);
 
-/** How much a 15–100 ml bottle "saves" against the crossed-out price. */
-export const SAVINGS_STANDARD: Record<LargeSize, number> = {
-  '15ml': 100,
-  '30ml': 150,
-  '50ml': 250,
-  '100ml': 400,
-};
-export const SAVINGS_BIG: Record<LargeSize, number> = {
-  '15ml': 150,
-  '30ml': 250,
-  '50ml': 400,
-  '100ml': 500,
-};
 
 export const FAMILIES: { id: Family | 'all'; label: string }[] = [
   { id: 'all', label: 'All attars' },
@@ -255,7 +242,6 @@ const attarList: Attar[] = [
     image: attarImage('cool-water', 'Cool Water attar bottle with blue fragrance and water splashes'),
     prices: { '3ml': 100, '6ml': 180 },
     largePrices: PRICE_COOL_WATER,
-    largeSavings: SAVINGS_BIG,
   },
   {
     slug: 'ameer-al-oud',
@@ -307,7 +293,6 @@ const attarList: Attar[] = [
     image: attarImage('green-musk', 'Green Musk attar bottle with green fragrance and white flowers'),
     prices: { '3ml': 90, '6ml': 160 },
     largePrices: PRICE_KASTURI,
-    largeSavings: SAVINGS_BIG,
   },
   {
     slug: 'salma',
@@ -325,7 +310,6 @@ const attarList: Attar[] = [
     image: attarImage('salma', 'Salma attar bottle with amber fragrance and white roses', true),
     prices: { '3ml': 70, '6ml': 120 },
     largePrices: PRICE_SALMA,
-    largeSavings: SAVINGS_BIG,
   },
   {
     slug: 'jannatul-firdaus',
@@ -343,7 +327,6 @@ const attarList: Attar[] = [
     image: attarImage('jannatul-firdaus', 'Jannatul Firdaus attar bottle with deep green fragrance'),
     prices: { '3ml': 80, '6ml': 140 },
     largePrices: PRICE_COOL_WATER,
-    largeSavings: SAVINGS_BIG,
   },
   {
     slug: 'armani',
@@ -573,24 +556,6 @@ export const getAttarPrice = (attar: Attar, size: Size, bottle: Bottle): number 
   if (bottle === 'roll-on') return entry.rollOn;
   if (bottle === 'spray') return entry.spray;
   return entry.spray - PERFUME_DISCOUNT[size];
-};
-
-/** The crossed-out "regular" price for 15–100 ml, or null when there is none. */
-export const getCompareAtPrice = (attar: Attar, size: Size, bottle: Bottle): number | null => {
-  if (!isLargeSize(size)) return null;
-  const price = getAttarPrice(attar, size, bottle);
-  if (price === null) return null;
-  return price + (attar.largeSavings ?? SAVINGS_STANDARD)[size];
-};
-
-/** Taka saved on a cart line against the crossed-out price (0 when none). */
-export const getLineSaving = (line: CartLine): number => {
-  if (line.kind !== 'attar') return 0;
-  const attar = getAttar(line.slug);
-  if (!attar) return 0;
-  const price = getAttarPrice(attar, line.size, line.bottle);
-  const compare = getCompareAtPrice(attar, line.size, line.bottle);
-  return price !== null && compare !== null ? (compare - price) * line.quantity : 0;
 };
 
 export const isSizeAvailable = (attar: Attar, size: Size): boolean =>

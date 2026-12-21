@@ -24,7 +24,6 @@ import {
   combos,
   getAttar,
   getAttarPrice,
-  getCompareAtPrice,
   getTopPrice,
   isLargeSizeKey,
 } from '../data/catalog';
@@ -79,8 +78,6 @@ export default function AttarDetail() {
   const bottle: Bottle = form === 'roll-on' ? 'roll-on' : perfumeAllowed ? sprayType : 'spray';
   const price = isOther ? null : getAttarPrice(attar, chosenSize, bottle);
   const canBuy = price !== null;
-  const compareAt = isOther ? null : getCompareAtPrice(attar, chosenSize, bottle);
-  const saving = compareAt !== null && price !== null ? (compareAt - price) * quantity : 0;
   const total = (price ?? 0) * quantity;
   const line = { kind: 'attar' as const, slug: attar.slug, size: chosenSize, bottle, quantity };
   const inCombos = combos.filter((combo) => combo.items.includes(attar.slug));
@@ -244,18 +241,7 @@ export default function AttarDetail() {
                     className="mt-1 font-display text-[36px] leading-none text-forest"
                   >
                     {canBuy ? formatBdt(total) : 'Ask us'}
-                    {compareAt !== null && (
-                      <s className="ml-2 align-middle font-sans text-[16px] text-ink-soft/55">
-                        <span className="sr-only">Regular price </span>
-                        {formatBdt(compareAt * quantity)}
-                      </s>
-                    )}
                   </p>
-                  {saving > 0 && (
-                    <p className="mt-2 inline-flex rounded-full bg-brass/20 px-2.5 py-1 text-[11px] font-semibold text-brass-ink">
-                      Saves ৳{saving.toLocaleString('en-US')}
-                    </p>
-                  )}
                   <p className="mt-1 text-[11px] text-ink-soft/80">
                     {canBuy
                       ? `${chosenSize} · ${BOTTLE_LABELS[bottle]} · ${formatBdt(price)} each`
@@ -282,7 +268,7 @@ export default function AttarDetail() {
                     <SegmentedControl
                       label="Bottle"
                       segments={[
-                        { id: 'roll-on' as const, label: 'Roll-on' },
+                        { id: 'roll-on' as const, label: 'Roll-on · raw oil' },
                         { id: 'spray' as const, label: 'Spray' },
                       ]}
                       value={form}
@@ -290,7 +276,7 @@ export default function AttarDetail() {
                     />
                     {form === 'roll-on' && (
                       <p className="-mt-2 text-[11px] text-ink-soft/75">
-                        Roll-on is pure perfume oil — the default and our classic.
+                        Roll-on is raw perfume oil with no alcohol — the default and our classic.
                       </p>
                     )}
                     {form === 'spray' && (
@@ -303,7 +289,7 @@ export default function AttarDetail() {
                             label: SPRAY_TYPE_COPY.perfume.label,
                             hint: perfumeAllowed
                               ? SPRAY_TYPE_COPY.perfume.hint
-                              : 'Made from 15 ml up. Contains alcohol.',
+                              : 'Available from 15 ml up.',
                             disabled: !perfumeAllowed,
                           },
                         ]}
@@ -495,7 +481,7 @@ export default function AttarDetail() {
             <p className="truncate text-[12px] font-semibold text-forest">{attar.name}</p>
             <p className="truncate text-[11px] text-ink-soft">
               {canBuy
-                ? `${formatBdt(total)}${saving > 0 ? ` (saves ৳${saving})` : ''} · ${chosenSize} ${BOTTLE_LABELS[bottle]}`
+                ? `${formatBdt(total)} · ${chosenSize} ${BOTTLE_LABELS[bottle]}`
                 : 'Price on WhatsApp'}
             </p>
           </div>

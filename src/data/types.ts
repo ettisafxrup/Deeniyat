@@ -43,8 +43,6 @@ export type Attar = {
   prices: Record<SmallSize, number>;
   /** Roll-on and spray prices for 15–100 ml. A size without a price is sold on request (WhatsApp). */
   largePrices?: Partial<Record<LargeSize, LargePrice>>;
-  /** Taka saved against the crossed-out price, per large size. Defaults to SAVINGS_STANDARD. */
-  largeSavings?: Record<LargeSize, number>;
 };
 
 export type ReadyComboSlug = 'regular' | 'premium' | 'elite';

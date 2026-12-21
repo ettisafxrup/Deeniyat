@@ -19,7 +19,6 @@ import {
   getAttarPrice,
   getLineImage,
   getLineKey,
-  getLineSaving,
   getLineSubtitle,
   getLineTitle,
   getLineUnitPrice,
@@ -292,12 +291,9 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
                         <p className="text-[13px] font-semibold text-forest">
                           {formatBdt(getLineUnitPrice(currentLine) * currentLine.quantity)}
                         </p>
-                        {(() => {
-                          const saved = getLineSaving(currentLine);
-                          return saved > 0 ? (
-                            <p className="text-[10.5px] font-semibold text-brass-ink">Saves ৳{saved}</p>
-                          ) : null;
-                        })()}
+                        {appliedPromo && (
+                          <p className="text-[10.5px] font-semibold text-brass-ink">−{appliedPromo.percent}% with code</p>
+                        )}
                       </div>
                     </div>
 
@@ -769,6 +765,12 @@ export function OrderForm({ initialLine, mode, embedded = false, onDone }: Order
               Total
             </span>
             <span className="font-display text-[26px] leading-none text-forest">
+              {appliedPromo && (
+                <s className="mr-2 align-middle font-sans text-[14px] text-ink-soft/55">
+                  <span className="sr-only">Without code </span>
+                  {formatBdt(subtotal + delivery.charge)}
+                </s>
+              )}
               {formatBdt(grandTotal)}
             </span>
           </div>

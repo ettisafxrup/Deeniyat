@@ -14,7 +14,6 @@ import {
   getAttar,
   getCombo,
   getAttarPrice,
-  getCompareAtPrice,
   getCustomPrice,
   isValidCustomSet,
   getLineKey,
@@ -155,16 +154,7 @@ describe('large sizes', () => {
   });
 });
 
-describe('crossed-out prices', () => {
-  it('saves 100/150/250/400 normally and 150/250/400/500 on Cool Water', () => {
-    const ahsas = getAttar('ahsas-al-arabian')!;
-    expect(getCompareAtPrice(ahsas, '15ml', 'roll-on')).toBe(530);
-    expect(getCompareAtPrice(ahsas, '100ml', 'spray')).toBe(2110 + 400);
-    const coolWater = getAttar('cool-water')!;
-    expect(getCompareAtPrice(coolWater, '15ml', 'roll-on')).toBe(350 + 150);
-    expect(getCompareAtPrice(coolWater, '100ml', 'roll-on')).toBe(1290 + 500);
-    expect(getCompareAtPrice(ahsas, '3ml', 'roll-on')).toBeNull();
-  });
+describe('new prices', () => {
   it('has Hawas Ice at the new prices', () => {
     const hawas = getAttar('hawas-ice')!;
     expect(getAttarPrice(hawas, '30ml', 'spray')).toBe(730);

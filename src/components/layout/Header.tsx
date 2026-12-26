@@ -11,6 +11,7 @@ import { MobileMenu } from './MobileMenu';
 
 const links = [
   { to: '/shop', label: 'Shop attars' },
+  { to: '/inspired', label: 'Inspired Perfume' },
   { to: '/combos', label: 'Combos' },
   { to: '/story', label: 'Our story' },
   { to: '/delivery', label: 'Delivery' },

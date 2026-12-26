@@ -7,6 +7,7 @@ import { Logo } from './Logo';
 
 const shopLinks = [
   { to: '/shop', label: 'All attars' },
+  { to: '/inspired', label: 'Inspired perfume' },
   { to: '/combos', label: 'Combo packages' },
   { to: '/combos#custom', label: 'Build your own set' },
   { to: '/shop?family=woody', label: 'Woody & oud' },

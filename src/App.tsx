@@ -6,6 +6,7 @@ import { AmbientBackground } from './components/ui/AmbientBackground';
 import { PerfumeCursor } from './components/cursor/PerfumeCursor';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
+import { InspiredPopup } from './components/layout/InspiredPopup';
 import { ScrollToTop } from './components/layout/ScrollToTop';
 import { SiteLoader } from './components/layout/SiteLoader';
 import { OrderPanel } from './components/order/OrderPanel';
@@ -18,6 +19,7 @@ import Home from './pages/Home';
 const Shop = lazy(() => import('./pages/Shop'));
 const AttarDetail = lazy(() => import('./pages/AttarDetail'));
 const Combos = lazy(() => import('./pages/Combos'));
+const Inspired = lazy(() => import('./pages/Inspired'));
 const Story = lazy(() => import('./pages/Story'));
 const Delivery = lazy(() => import('./pages/Delivery'));
 const Faq = lazy(() => import('./pages/Faq'));
@@ -54,6 +56,7 @@ export default function App() {
                   <Route path="/shop" element={<Shop />} />
                   <Route path="/attar/:slug" element={<AttarDetail />} />
                   <Route path="/combos" element={<Combos />} />
+                  <Route path="/inspired" element={<Inspired />} />
                   <Route path="/story" element={<Story />} />
                   <Route path="/delivery" element={<Delivery />} />
                   <Route path="/faq" element={<Faq />} />
@@ -76,6 +79,7 @@ export default function App() {
           </div>
 
           <CartDrawer />
+          <InspiredPopup />
           <OrderPanel />
           <PerfumeCursor />
         </OrderProvider>

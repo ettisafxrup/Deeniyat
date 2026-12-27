@@ -1,37 +1,32 @@
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import { FacebookIcon } from '../components/ui/SocialIcons';
 import { Link } from 'react-router-dom';
 import { Container } from '../components/ui/Container';
 import { Reveal } from '../components/ui/Reveal';
 import { Seo } from '../components/ui/Seo';
+import { FacebookIcon } from '../components/ui/SocialIcons';
 import { getAttar, getAttarPrice } from '../data/catalog';
-import { INSPIRED_ITEMS, INSPIRED_REQUEST_COPY, inspiredImage, type InspiredItem } from '../data/inspired';
+import { INSPIRED_GROUP, INSPIRED_ITEMS, INSPIRED_REQUEST_COPY, inspiredImage } from '../data/inspired';
 import { SITE } from '../data/site';
 import { whatsappContactLink } from '../features/order/message';
 import { formatBdt } from '../lib/format';
 
 export default function Inspired() {
-  const cards = INSPIRED_ITEMS.map((item) => ({ item, attar: getAttar(item.slug) })).filter(
-    (card): card is { item: InspiredItem; attar: NonNullable<ReturnType<typeof getAttar>> } =>
-      Boolean(card.attar),
-  );
-
   return (
     <>
       <Seo
         title="Inspired perfume"
-        description="Deeniyat's take on Dior Sauvage, Bleu de Chanel and Lattafa Khamrah — pure perfume oil or perfume spray, 3ml to 100ml, delivered across Bangladesh."
+        description="Deeniyat's inspired perfumes — Dior Sauvage, Bleu de Chanel, Lattafa Khamrah, Hawas Ice, Cool Water and more. Pure perfume oil or perfume spray, 3ml to 100ml, delivered across Bangladesh."
         path="/inspired"
-        image={inspiredImage(INSPIRED_ITEMS[0]).src}
+        image={INSPIRED_GROUP.src}
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'ItemList',
           name: 'Deeniyat inspired perfume',
-          itemListElement: cards.map(({ attar }, index) => ({
+          itemListElement: INSPIRED_ITEMS.filter((item) => item.attarSlug).map((item, index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            url: `${SITE.url}/attar/${attar.slug}`,
-            name: attar.name,
+            url: `${SITE.url}/attar/${item.attarSlug}`,
+            name: item.name,
           })),
         }}
       />
@@ -44,52 +39,84 @@ export default function Inspired() {
               Loved designer scents, in a Deeniyat bottle.
             </h1>
             <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-              Our own take on three favourites. Choose pure perfume oil (no alcohol) or a perfume
-              spray, from 3 ml up to 100 ml, on each scent&apos;s page.
+              Our own take on the scents people ask for most. Choose pure perfume oil (no alcohol)
+              or a perfume spray, from 3 ml up to 100 ml, on each scent&apos;s page.
             </p>
           </div>
         </Container>
       </section>
 
       <Container className="py-10 sm:py-14">
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {cards.map(({ item, attar }, index) => {
+        <Reveal className="overflow-hidden border border-line bg-white">
+          <img
+            src={INSPIRED_GROUP.src}
+            srcSet={INSPIRED_GROUP.srcSet}
+            sizes="(min-width: 1280px) 1144px, 100vw"
+            width={INSPIRED_GROUP.width}
+            height={INSPIRED_GROUP.height}
+            alt="The Deeniyat inspired collection: Vampire Blood, Bleu de Chanel, Dior Sauvage, Hawas Ice, Hawas Fire, Lattafa Khamrah and Ehsas Al Arabia"
+            fetchPriority="high"
+            decoding="async"
+            className="h-auto w-full"
+          />
+        </Reveal>
+
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          {INSPIRED_ITEMS.map((item, index) => {
             const image = inspiredImage(item);
-            const from = getAttarPrice(attar, '15ml', 'roll-on');
+            const attar = item.attarSlug ? getAttar(item.attarSlug) : undefined;
+            const from = attar ? getAttarPrice(attar, '15ml', 'roll-on') : null;
+            const href = attar ? `/attar/${attar.slug}` : null;
+            const ask = whatsappContactLink(`আসসালামু আলাইকুম, আমি ${item.name} পারফিউম সম্পর্কে জানতে চাই।`);
+            const photo = (
+              <img
+                src={image.src}
+                srcSet={image.srcSet}
+                sizes="(min-width: 1024px) 280px, 50vw"
+                alt={`${item.name} by Deeniyat`}
+                width={item.width}
+                height={item.height}
+                loading="lazy"
+                decoding="async"
+                className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
+              />
+            );
             return (
-              <li key={item.slug} className="flex">
-              <Reveal delay={index * 90} className="group flex w-full flex-col border border-line bg-white">
-                <Link to={`/attar/${attar.slug}`} className="block overflow-hidden" aria-label={`${attar.name} — view details`}>
-                  <img
-                    src={image.src}
-                    srcSet={image.srcSet}
-                    sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-                    alt={`${attar.name} by Deeniyat — gold label on the bottle`}
-                    width={item.width}
-                    height={item.height}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    style={{ objectPosition: item.focus }}
-                    className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
-                  />
-                </Link>
-                <div className="flex flex-1 flex-col p-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-olive">
-                    Inspired by {item.inspiredBy}
-                  </p>
-                  <h2 className="mt-1.5 font-display text-[28px] leading-tight text-forest">{attar.name}</h2>
-                  <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-soft">{attar.description}</p>
-                  {from !== null && (
-                    <p className="mt-4 text-[13px] text-ink-soft">
-                      15 ml from <strong className="text-forest">{formatBdt(from)}</strong>
-                      <span className="text-ink-soft/70"> · 3 ml from {formatBdt(attar.prices['3ml'])}</span>
-                    </p>
+              <li key={item.image} className="flex">
+                <Reveal delay={(index % 4) * 70} className="group flex w-full flex-col border border-line bg-white">
+                  {href ? (
+                    <Link to={href} className="block overflow-hidden" aria-label={`${item.name} — view details`}>
+                      {photo}
+                    </Link>
+                  ) : (
+                    <div className="overflow-hidden">{photo}</div>
                   )}
-                  <Link to={`/attar/${attar.slug}`} className="btn btn-primary mt-4 w-full">
-                    View and order <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </Reveal>
+                  <div className="flex flex-1 flex-col p-3.5 sm:p-5">
+                    {item.inspiredBy && (
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-olive sm:text-[11px]">
+                        Inspired by {item.inspiredBy}
+                      </p>
+                    )}
+                    <h2 className="mt-1 font-display text-[20px] leading-tight text-forest sm:text-[24px]">{item.name}</h2>
+                    <p className="mt-1.5 line-clamp-3 flex-1 text-[12.5px] leading-relaxed text-ink-soft sm:text-[13.5px]">
+                      {attar?.description ?? 'A new scent in our collection. Message us for notes, sizes and price.'}
+                    </p>
+                    {from !== null && (
+                      <p className="mt-3 text-[12.5px] text-ink-soft sm:text-[13px]">
+                        15 ml from <strong className="text-forest">{formatBdt(from)}</strong>
+                      </p>
+                    )}
+                    {href ? (
+                      <Link to={href} className="btn btn-primary mt-3 w-full px-2">
+                        View and order <ArrowRight className="hidden h-4 w-4 sm:block" />
+                      </Link>
+                    ) : (
+                      <a href={ask} target="_blank" rel="noreferrer" className="btn btn-secondary mt-3 w-full px-2">
+                        <MessageCircle className="h-4 w-4" /> Ask for price
+                      </a>
+                    )}
+                  </div>
+                </Reveal>
               </li>
             );
           })}
@@ -117,7 +144,8 @@ export default function Inspired() {
 
         <p className="mt-6 text-[11.5px] leading-relaxed text-ink-soft/70">
           Inspired scent profiles only. Deeniyat is independent and is not affiliated with, or
-          endorsed by, Dior, Chanel or Lattafa. Their names are used only to describe the scent.
+          endorsed by, Dior, Chanel, Lattafa, Rasasi, Davidoff or any other perfume house. Their names
+          are used only to describe the scent.
         </p>
       </Container>
     </>

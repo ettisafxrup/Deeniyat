@@ -1,9 +1,9 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowRight, MessageCircle, X } from 'lucide-react';
+import { ArrowRight, Check, Copy, MessageCircle, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { INSPIRED_ITEMS, INSPIRED_REQUEST_COPY, inspiredImage } from '../../data/inspired';
-import { getAttar } from '../../data/catalog';
+import { INSPIRED_GROUP, INSPIRED_ITEMS, INSPIRED_REQUEST_COPY } from '../../data/inspired';
+import { PROMOS } from '../../data/promos';
 import { SITE } from '../../data/site';
 import { whatsappContactLink } from '../../features/order/message';
 import { FacebookIcon } from '../ui/SocialIcons';
@@ -29,11 +29,18 @@ const markSeen = () => {
   }
 };
 
+const activePromo = () => PROMOS.find((promo) => Date.now() <= new Date(promo.until).getTime());
+
+const untilLabel = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Dhaka' });
+
 /** A once-per-visit announcement for the Inspired Perfume range. */
 export function InspiredPopup() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const quiet = QUIET_PATHS.some((path) => pathname.startsWith(path));
+  const promo = activePromo();
 
   useEffect(() => {
     if (quiet || alreadySeen()) return;
@@ -44,81 +51,140 @@ export function InspiredPopup() {
     return () => window.clearTimeout(timer);
   }, [quiet]);
 
+  const copyCode = async () => {
+    if (!promo) return;
+    try {
+      await navigator.clipboard.writeText(promo.code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // The code is on screen if the clipboard is blocked.
+    }
+  };
+
   // Moving to a quiet page (e.g. checkout) hides it.
   return (
     <Dialog.Root open={open && !quiet} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[90] bg-forest-deep/55 backdrop-blur-[2px] data-[state=open]:animate-[popup-fade_200ms_ease-out]" />
+        <Dialog.Overlay className="fixed inset-0 z-[90] bg-[#050f0a]/70 backdrop-blur-[3px] data-[state=open]:animate-[popup-fade_300ms_ease-out]" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-[91] max-h-[92vh] w-[calc(100%-2rem)] max-w-[540px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto bg-paper shadow-[var(--shadow-drawer)] data-[state=open]:animate-[popup-fade_260ms_ease-out]"
           aria-describedby="inspired-popup-text"
+          // The content fills the screen so the panel can be centred without transforms;
+          // a click on the empty space around the panel closes it.
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setOpen(false);
+          }}
+          className="fixed inset-0 z-[91] flex items-center justify-center overflow-y-auto p-4 outline-none"
         >
-          <Dialog.Close
-            className="absolute right-3 top-3 z-[2] flex h-9 w-9 items-center justify-center rounded-full bg-paper/90 text-forest shadow-sm hover:bg-white"
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </Dialog.Close>
+          <div className="relative w-full max-w-[520px] animate-[popup-rise_520ms_cubic-bezier(0.2,0.8,0.2,1)] overflow-hidden rounded-[6px] border border-brass/45 bg-[#0d1f17] text-paper shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] motion-reduce:animate-none">
+            {/* thin inner gold frame */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-[6px] z-[3] rounded-[3px] border border-brass/20" />
 
-          <div>
-            <div className="grid grid-cols-3 gap-0.5 bg-line">
-              {INSPIRED_ITEMS.map((item) => {
-                const image = inspiredImage(item);
-                return (
-                  <img
-                    key={item.slug}
-                    src={image.small}
-                    alt=""
-                    width={480}
-                    height={600}
-                    loading="lazy"
-                    decoding="async"
-                    style={{ objectPosition: item.focus }}
-                    className="aspect-[4/5] h-full w-full object-cover"
-                  />
-                );
-              })}
+            <Dialog.Close
+              className="absolute right-3.5 top-3.5 z-[4] flex h-9 w-9 items-center justify-center rounded-full border border-paper/25 bg-black/35 text-paper backdrop-blur-sm transition-colors hover:bg-black/55"
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" />
+            </Dialog.Close>
+
+            <div className="relative overflow-hidden">
+              <img
+                src={INSPIRED_GROUP.src}
+                srcSet={INSPIRED_GROUP.srcSet}
+                sizes="520px"
+                width={INSPIRED_GROUP.width}
+                height={INSPIRED_GROUP.height}
+                alt=""
+                decoding="async"
+                className="h-auto w-full animate-[popup-zoom_9s_ease-out_both] motion-reduce:animate-none"
+              />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#0d1f17]" />
+              <span className="absolute left-5 top-5 z-[2] rounded-full border border-brass/60 bg-black/40 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e6c98f] backdrop-blur-sm">
+                New collection
+              </span>
             </div>
 
-            <div className="flex flex-col p-6 sm:p-7">
-              <p className="eyebrow">New · Inspired perfume</p>
-              <Dialog.Title className="mt-2 font-display text-[clamp(1.7rem,3.4vw,2.2rem)] leading-[1.05] text-forest">
-                Designer-inspired scents, now at Deeniyat.
+            <div className="relative -mt-14 px-6 pb-6 sm:px-8 sm:pb-7">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#d8b878]">Inspired perfume</p>
+              <Dialog.Title className="mt-2 font-display text-[clamp(1.9rem,6vw,2.5rem)] leading-[1.02] text-paper">
+                Designer scents,
+                <br />
+                <span className="italic text-[#e6c98f]">Deeniyat crafted.</span>
               </Dialog.Title>
-              <ul className="mt-3 space-y-1 text-[13.5px] text-ink">
+
+              <div aria-hidden="true" className="mt-4 flex items-center gap-3 text-brass/70">
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-brass/60" />
+                <span className="text-[11px]">✦</span>
+                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-brass/60" />
+              </div>
+
+              <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
                 {INSPIRED_ITEMS.map((item) => (
-                  <li key={item.slug} className="flex items-baseline gap-2">
-                    <span className="h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full bg-brass" aria-hidden="true" />
-                    {getAttar(item.slug)?.name ?? item.slug}
+                  <li
+                    key={item.image}
+                    className="rounded-full border border-paper/15 bg-paper/[0.04] px-2.5 py-1 text-[11.5px] text-paper/85"
+                  >
+                    {item.name}
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-4 border-t border-line-soft pt-4">
-                <p className="text-[14px] font-semibold text-forest">{INSPIRED_REQUEST_COPY.title}</p>
-                <p id="inspired-popup-text" className="mt-1 text-[13px] leading-relaxed text-ink-soft">
-                  {INSPIRED_REQUEST_COPY.text}
-                </p>
-              </div>
-
-              <div className="mt-5 flex flex-col gap-2">
-                <Link to="/inspired" onClick={() => setOpen(false)} className="btn btn-primary w-full">
-                  Explore inspired perfume <ArrowRight className="h-4 w-4" />
-                </Link>
-                <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={whatsappContactLink(INSPIRED_REQUEST_COPY.whatsappMessage)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-secondary px-2"
+              {promo && (
+                <div className="mt-5 flex items-center justify-between gap-3 rounded-[4px] border border-dashed border-brass/60 bg-brass/10 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] uppercase tracking-[0.18em] text-[#d8b878]">
+                      {promo.percent}% off · till {untilLabel(promo.until)}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[17px] font-semibold tracking-[0.12em] text-paper">{promo.code}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={copyCode}
+                    className="flex shrink-0 items-center gap-1.5 rounded-full border border-brass/60 px-3 py-1.5 text-[12px] font-semibold text-[#e6c98f] transition-colors hover:bg-brass/20"
                   >
-                    <MessageCircle className="h-4 w-4" /> WhatsApp
-                  </a>
-                  <a href={SITE.facebook} target="_blank" rel="noreferrer" className="btn btn-secondary px-2">
-                    <FacebookIcon /> Facebook
-                  </a>
+                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? 'Copied' : 'Copy code'}
+                  </button>
                 </div>
+              )}
+
+              <p id="inspired-popup-text" className="mt-5 text-center text-[13px] leading-relaxed text-paper/70">
+                <span className="font-semibold text-paper/90">{INSPIRED_REQUEST_COPY.title}</span>{' '}
+                Message us with the perfume name and we will prepare an inspired version for you.
+              </p>
+
+              <Link
+                to="/inspired"
+                onClick={() => setOpen(false)}
+                className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-[3px] bg-gradient-to-r from-[#b8904f] via-[#e2c286] to-[#b8904f] text-[14px] font-semibold text-[#0b2419] shadow-[0_8px_24px_-10px_rgba(226,194,134,0.7)] transition-[filter] hover:brightness-110"
+              >
+                Explore the collection <ArrowRight className="h-4 w-4" />
+              </Link>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <a
+                  href={whatsappContactLink(INSPIRED_REQUEST_COPY.whatsappMessage)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-[3px] border border-paper/20 text-[13px] font-semibold text-paper/90 transition-colors hover:border-paper/40 hover:bg-paper/5"
+                >
+                  <MessageCircle className="h-4 w-4" /> WhatsApp
+                </a>
+                <a
+                  href={SITE.facebook}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-[3px] border border-paper/20 text-[13px] font-semibold text-paper/90 transition-colors hover:border-paper/40 hover:bg-paper/5"
+                >
+                  <FacebookIcon /> Facebook
+                </a>
               </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="mx-auto mt-3 block text-[11.5px] text-paper/45 underline-offset-2 hover:text-paper/70 hover:underline"
+              >
+                Maybe later
+              </button>
             </div>
           </div>
         </Dialog.Content>

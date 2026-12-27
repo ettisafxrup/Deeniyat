@@ -186,8 +186,8 @@ const attarList: Attar[] = [
   },
   {
     slug: 'ahsas-al-arabian',
-    name: 'Ahsas Al-Arabian',
-    nameBn: 'এহসাস আল এরাবিয়ান',
+    name: 'Ehsas Al Arabia',
+    nameBn: 'এহসাস আল আরাবিয়া',
     family: 'spicy',
     character: 'Spicy & warm',
     intensity: 2,
@@ -199,7 +199,7 @@ const attarList: Attar[] = [
     isPremium: true,
     image: attarImage(
       'ahsas-al-arabian',
-      'Ahsas Al-Arabian attar bottle with golden fragrance and Arabian lantern',
+      'Ehsas Al Arabia attar bottle with golden fragrance and Arabian lantern',
       true,
     ),
     prices: { '3ml': 110, '6ml': 200 },
@@ -435,6 +435,32 @@ const attarList: Attar[] = [
     prices: { '3ml': 100, '6ml': 180 },
     largePrices: PRICE_HAWAS,
   },
+  {
+    slug: 'hawas-fire',
+    name: 'Hawas Fire',
+    nameBn: 'হাওয়াস ফায়ার',
+    family: 'fresh',
+    character: 'Warm & aromatic',
+    intensity: 2,
+    notes: { top: ['Clary sage'], heart: ['Egyptian jasmine', 'Marine notes'], base: ['Amber', 'Ambergris', 'Mineral notes'] },
+    longevity: 3,
+    projection: 2,
+    description:
+      'A bold, aromatic scent: fresh clary sage over a sea-air heart, settling into warm amber. Confident and long-lasting.',
+    isPremium: true,
+    isElite: true,
+    image: {
+      src: '/media/attars/hawas-fire-526.webp',
+      srcSet: '/media/attars/hawas-fire-400.webp 400w, /media/attars/hawas-fire-526.webp 526w',
+      thumb: '/media/attars/thumbs/hawas-fire.webp',
+      width: 526,
+      height: 526,
+      alt: 'Hawas Fire attar in a clear spray bottle by Deeniyat',
+    },
+    // Costs ~৳14/ml, same band as Ehsas Al Arabia and Creed.
+    prices: { '3ml': 110, '6ml': 200 },
+    largePrices: PRICE_AHSAS,
+  },
 ];
 
 // Every attar list on the site (shop, home showcase, custom-set picker) is shown A–Z.
@@ -461,7 +487,7 @@ export const combos: Combo[] = [
     items: ['ameer-al-oud', 'ahsas-al-arabian', 'vampire-blood', 'green-musk', 'cool-water'],
     gift: 'Free premium tasbih',
     description:
-      'Five premium attars in one gift box: Ameer Al Oud, Ahsas Al-Arabian, Vampire Blood, Green Musk and Cool Water.',
+      'Five premium attars in one gift box: Ameer Al Oud, Ehsas Al Arabia, Vampire Blood, Green Musk and Cool Water.',
   },
   {
     slug: 'elite',

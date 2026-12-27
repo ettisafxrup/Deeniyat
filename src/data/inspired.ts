@@ -1,22 +1,40 @@
 export type InspiredItem = {
-  slug: string;
-  inspiredBy: string;
+  /** Image file name in /media/inspired. */
+  image: string;
+  name: string;
+  /** Catalog slug, when the scent can be ordered on its own page. */
+  attarSlug?: string;
+  /** Only where we are sure which perfume house it follows. */
+  inspiredBy?: string;
   width: number;
   height: number;
-  /** Where the bottle sits in the photo, so it stays in view when a card crops it. */
-  focus: string;
+  /** Large photos also have a 640 px copy. */
+  hasSmall?: boolean;
 };
 
 export const INSPIRED_ITEMS: InspiredItem[] = [
-  { slug: 'dior-sauvage', inspiredBy: 'Dior', width: 689, height: 861, focus: '25% 50%' },
-  { slug: 'bleu-de-chanel', inspiredBy: 'Chanel', width: 860, height: 1075, focus: '50% 50%' },
-  { slug: 'lattafa-khamrah', inspiredBy: 'Lattafa', width: 740, height: 925, focus: '75% 50%' },
+  { image: 'dior-sauvage', name: 'Dior Sauvage', attarSlug: 'dior-sauvage', inspiredBy: 'Dior', width: 539, height: 448 },
+  { image: 'bleu-de-chanel', name: 'Bleu de Chanel', attarSlug: 'bleu-de-chanel', inspiredBy: 'Chanel', width: 540, height: 526 },
+  { image: 'lattafa-khamrah', name: 'Lattafa Khamrah', attarSlug: 'lattafa-khamrah', inspiredBy: 'Lattafa', width: 1086, height: 1448, hasSmall: true },
+  { image: 'hawas-ice', name: 'Hawas Ice', attarSlug: 'hawas-ice', inspiredBy: 'Rasasi', width: 540, height: 462 },
+  { image: 'ahsas-al-arabian', name: 'Ehsas Al Arabia', attarSlug: 'ahsas-al-arabian', width: 539, height: 462 },
+  { image: 'cool-water', name: 'Cool Water', attarSlug: 'cool-water', inspiredBy: 'Davidoff', width: 1086, height: 1448, hasSmall: true },
+  { image: 'vampire-blood', name: 'Vampire Blood', attarSlug: 'vampire-blood', width: 540, height: 448 },
+  { image: 'fire', name: 'Hawas Fire', attarSlug: 'hawas-fire', inspiredBy: 'Rasasi', width: 539, height: 526 },
 ];
 
+export const INSPIRED_GROUP = {
+  src: '/media/inspired/group.webp',
+  srcSet: '/media/inspired/group-800.webp 800w, /media/inspired/group.webp 1448w',
+  width: 1448,
+  height: 1025,
+};
+
 export const inspiredImage = (item: InspiredItem) => ({
-  src: `/media/inspired/${item.slug}-900.webp`,
-  small: `/media/inspired/${item.slug}-480.webp`,
-  srcSet: `/media/inspired/${item.slug}-480.webp 480w, /media/inspired/${item.slug}-900.webp ${item.width}w`,
+  src: `/media/inspired/${item.image}.webp`,
+  srcSet: item.hasSmall
+    ? `/media/inspired/${item.image}-640.webp 640w, /media/inspired/${item.image}.webp ${item.width}w`
+    : undefined,
 });
 
 /** One message, used on the Inspired page and in the welcome pop-up. */

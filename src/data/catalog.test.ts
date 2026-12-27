@@ -22,7 +22,7 @@ import {
 
 describe('catalog', () => {
   it('has all sixteen attars with two sizes each', () => {
-    expect(attars).toHaveLength(16);
+    expect(attars).toHaveLength(17);
     for (const attar of attars) {
       expect(attar.prices['3ml']).toBeGreaterThan(0);
       expect(attar.prices['6ml']).toBeGreaterThan(attar.prices['3ml']);
@@ -45,7 +45,7 @@ describe('catalog', () => {
   it('prices a custom set as base + a little extra per Premium and Elite pick', () => {
     const classic = ['salma', 'armani', 'green-irani-bakhoor', 'jannatul-firdaus', 'chocolate-musk'];
     expect(getCustomPrice(classic)).toBe(CUSTOM_BASE_PRICE);
-    // 2 Premium (Ahsas, Ameer) + 3 classic
+    // 2 Premium (Ehsas, Ameer) + 3 classic
     expect(getCustomPrice(['ahsas-al-arabian', 'ameer-al-oud', 'salma', 'armani', 'chocolate-musk'])).toBe(
       CUSTOM_BASE_PRICE + 2 * CUSTOM_PREMIUM_EXTRA,
     );

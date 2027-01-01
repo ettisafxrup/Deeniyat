@@ -107,7 +107,7 @@ describe('catalog', () => {
         ...(image.thumb ? [image.thumb] : []),
       ];
       for (const file of files) {
-        const path = join(process.cwd(), 'public', file.replace(/^\//, ''));
+        const path = join(process.cwd(), 'public', file.replace(/^\//, '').replace(/\?.*$/, ''));
         expect(existsSync(path), `missing ${file}`).toBe(true);
       }
     }

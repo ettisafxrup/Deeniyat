@@ -13,10 +13,17 @@ import type {
   SmallSize,
 } from './types';
 
+/**
+ * Browsers keep /media images for 30 days. Bump this whenever product photos are
+ * replaced so every visitor downloads the new ones straight away.
+ */
+const MEDIA_VERSION = '2027-01-01';
+const v = (path: string) => `${path}?v=${MEDIA_VERSION}`;
+
 const attarImage = (slug: string, alt: string, portrait = false): MediaImage => ({
-  src: `/media/attars/${slug}-640.webp`,
-  srcSet: `/media/attars/${slug}-400.webp 400w, /media/attars/${slug}-640.webp 640w, /media/attars/${slug}-1200.webp 1200w`,
-  thumb: `/media/attars/thumbs/${slug}.webp`,
+  src: v(`/media/attars/${slug}-640.webp`),
+  srcSet: `${v(`/media/attars/${slug}-400.webp`)} 400w, ${v(`/media/attars/${slug}-640.webp`)} 640w, ${v(`/media/attars/${slug}-1200.webp`)} 1200w`,
+  thumb: v(`/media/attars/thumbs/${slug}.webp`),
   width: portrait ? 1086 : 1200,
   height: portrait ? 1448 : 1200,
   alt,

@@ -32,9 +32,9 @@ export const INSPIRED_GROUP = {
 };
 
 export const inspiredImage = (item: InspiredItem) => ({
-  src: `/media/inspired/${item.image}.webp`,
+  src: `/media/inspired/${item.image}.webp?v=2027-01-01`,
   srcSet: item.hasSmall
-    ? `/media/inspired/${item.image}-640.webp 640w, /media/inspired/${item.image}.webp ${item.width}w`
+    ? `/media/inspired/${item.image}-640.webp?v=2027-01-01 640w, /media/inspired/${item.image}.webp?v=2027-01-01 ${item.width}w`
     : undefined,
 });
 

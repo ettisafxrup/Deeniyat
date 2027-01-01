@@ -15,7 +15,7 @@ export default function Inspired() {
     <>
       <Seo
         title="Inspired perfume"
-        description="Deeniyat's inspired perfumes — Dior Sauvage, Bleu de Chanel, Lattafa Khamrah, Hawas Ice, Cool Water and more. Pure perfume oil or perfume spray, 3ml to 100ml, delivered across Bangladesh."
+        description="Deeniyat's inspired perfumes — Dior Sauvage, Bleu de Chanel, Creed, Lattafa Khamrah, Hawas Ice, Cool Water and more. Pure perfume oil or perfume spray, 3ml to 100ml, delivered across Bangladesh."
         path="/inspired"
         image={INSPIRED_GROUP.src}
         jsonLd={{
@@ -61,7 +61,7 @@ export default function Inspired() {
           />
         </Reveal>
 
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {INSPIRED_ITEMS.map((item, index) => {
             const image = inspiredImage(item);
             const attar = item.attarSlug ? getAttar(item.attarSlug) : undefined;
@@ -72,7 +72,7 @@ export default function Inspired() {
               <img
                 src={image.src}
                 srcSet={image.srcSet}
-                sizes="(min-width: 1024px) 280px, 50vw"
+                sizes="(min-width: 1024px) 380px, 50vw"
                 alt={`${item.name} by Deeniyat`}
                 width={item.width}
                 height={item.height}
@@ -144,7 +144,7 @@ export default function Inspired() {
 
         <p className="mt-6 text-[11.5px] leading-relaxed text-ink-soft/70">
           Inspired scent profiles only. Deeniyat is independent and is not affiliated with, or
-          endorsed by, Dior, Chanel, Lattafa, Rasasi, Davidoff or any other perfume house. Their names
+          endorsed by, Dior, Chanel, Creed, Lattafa, Rasasi, Davidoff or any other perfume house. Their names
           are used only to describe the scent.
         </p>
       </Container>

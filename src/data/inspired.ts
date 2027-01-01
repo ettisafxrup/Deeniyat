@@ -15,6 +15,7 @@ export type InspiredItem = {
 export const INSPIRED_ITEMS: InspiredItem[] = [
   { image: 'dior-sauvage', name: 'Dior Sauvage', attarSlug: 'dior-sauvage', inspiredBy: 'Dior', width: 539, height: 448 },
   { image: 'bleu-de-chanel', name: 'Bleu de Chanel', attarSlug: 'bleu-de-chanel', inspiredBy: 'Chanel', width: 540, height: 526 },
+  { image: 'creed', name: 'Creed', attarSlug: 'creed', inspiredBy: 'Creed', width: 1200, height: 1200, hasSmall: true },
   { image: 'lattafa-khamrah', name: 'Lattafa Khamrah', attarSlug: 'lattafa-khamrah', inspiredBy: 'Lattafa', width: 1086, height: 1448, hasSmall: true },
   { image: 'hawas-ice', name: 'Hawas Ice', attarSlug: 'hawas-ice', inspiredBy: 'Rasasi', width: 540, height: 462 },
   { image: 'ahsas-al-arabian', name: 'Ehsas Al Arabia', attarSlug: 'ahsas-al-arabian', width: 539, height: 462 },
